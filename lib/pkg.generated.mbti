@@ -1,0 +1,281 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "sgj123456/super_word/lib"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn accuracy_pct(ReviewLog) -> Int32
+
+pub fn add_word_to_book(PersistedState, String, Word) -> (PersistedState, Bool)
+
+pub fn[T] array_push_copy(Array[T], T) -> Array[T]
+
+pub fn book_words(PersistedState, String) -> Array[Word]
+
+pub fn build_review_queue(Array[Word], Double, Int32) -> Array[String]
+
+pub fn chat_body(String, String, String, Double, Array[(String, String)]) -> @json.Json
+
+pub fn cleanup_words(PersistedState) -> PersistedState
+
+pub fn day_ms() -> Double
+
+pub fn default_llm() -> LlmConfig
+
+pub fn default_state() -> PersistedState
+
+pub fn doc_paragraphs(ReadingDoc) -> Array[String]
+
+pub fn due_at(Double, Int32) -> Double
+
+pub fn due_review_count(Array[Word], Double) -> Int32
+
+pub fn empty_srs() -> SrsState
+
+pub fn expand_messages(String, String, String) -> Array[(String, String)]
+
+pub fn explain_messages(String) -> Array[(String, String)]
+
+pub fn extract_json_text(String) -> Result[@json.Json, String]
+
+pub fn find_book(PersistedState, String) -> WordBook?
+
+pub fn find_notebook(PersistedState) -> WordBook
+
+pub fn find_review_log(Array[ReviewLog], String) -> ReviewLog?
+
+pub fn find_word(PersistedState, String) -> Word?
+
+pub fn find_word_by_text(PersistedState, String) -> Word?
+
+pub fn first_word(String) -> String
+
+pub fn hello() -> String
+
+pub fn is_ascii_letter(Char) -> Bool
+
+pub fn json_int_field(@json.Json, String) -> Int32?
+
+pub fn json_string_field(@json.Json, String) -> String
+
+pub fn last_n_days(String, Int32) -> Array[String]
+
+pub fn make_self_quiz(Array[QuizItem], Int32, Int32) -> Array[QuizQuestion]
+
+pub fn make_word(String, String, String, String, Double) -> Word
+
+pub fn mastery_class(Int32) -> String
+
+pub fn mastery_counts(Array[Word]) -> (Int32, Int32, Int32, Int32)
+
+pub fn mastery_label(Int32) -> String
+
+pub fn new_word_count(Array[Word]) -> Int32
+
+pub fn next_date(String) -> String
+
+pub fn next_id(PersistedState, String) -> (String, PersistedState)
+
+pub fn normalize_word(String) -> String
+
+pub fn notebook_id() -> String
+
+pub fn parse_chat_response(String) -> Result[String, String]
+
+pub fn parse_expansion_content(String) -> Result[ExpansionDraft, String]
+
+pub fn parse_explain_content(String) -> String
+
+pub fn parse_passage_content(String) -> Result[PassageDraft, String]
+
+pub fn parse_questions_content(String) -> Result[Array[QuizQuestion], String]
+
+pub fn parse_translation_content(String) -> Result[String, String]
+
+pub fn parse_word_list(String) -> Array[ImportedWord]
+
+pub fn passage_messages(Array[String], String, String) -> Array[(String, String)]
+
+pub fn prev_date(String) -> String
+
+pub fn questions_messages(String, Int32) -> Array[(String, String)]
+
+pub fn record_review(Array[ReviewLog], String, Bool) -> Array[ReviewLog]
+
+pub fn remove_word_from_book(PersistedState, String, String) -> PersistedState
+
+pub fn split_paragraphs(String) -> Array[String]
+
+pub fn srs_review(SrsState, Int32, Double) -> SrsState
+
+pub fn streak_days(Array[ReviewLog], String) -> Int32
+
+pub fn tokenize(String) -> Array[Token]
+
+pub fn translate_messages(String) -> Array[(String, String)]
+
+pub fn update_word(PersistedState, Word) -> PersistedState
+
+pub fn upsert_word(PersistedState, Word) -> PersistedState
+
+// Errors
+
+// Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct DictEntry {
+  p : String
+  t : String
+}
+
+#derive(Eq)
+pub(all) struct ExpansionDraft {
+  title : String
+  en : String
+  zh : String
+}
+
+#derive(Eq)
+pub(all) struct ImportedWord {
+  word : String
+  phonetic : String
+  definition : String
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct LlmConfig {
+  proxy_url : String
+  base_url : String
+  api_key : String
+  model : String
+  temperature : Double
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) enum NodeKind {
+  WordNode
+  ParagraphNode
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Passage {
+  id : String
+  title : String
+  en : String
+  zh : String
+  words : Array[String]
+  created_at : Double
+}
+
+#derive(Eq)
+pub(all) struct PassageDraft {
+  title : String
+  passage : String
+  zh : String
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct PersistedState {
+  words : Array[Word]
+  books : Array[WordBook]
+  docs : Array[ReadingDoc]
+  nodes : Array[TreeNode]
+  passages : Array[Passage]
+  review_logs : Array[ReviewLog]
+  quiz_records : Array[QuizRecord]
+  llm : LlmConfig
+  next_id : Int32
+}
+
+#derive(Eq)
+pub(all) struct QuizItem {
+  word : String
+  definition : String
+}
+
+#derive(Eq)
+pub(all) struct QuizQuestion {
+  prompt : String
+  options : Array[String]
+  answer : Int32
+  explanation : String
+  direction : String
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct QuizRecord {
+  date : String
+  score : Int32
+  total : Int32
+  kind : String
+  detail : String
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct ReadingDoc {
+  id : String
+  title : String
+  content : String
+  translations : Array[String]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct ReviewLog {
+  date : String
+  reviewed : Int32
+  correct : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct SrsState {
+  ease : Double
+  interval : Int32
+  reps : Int32
+  due : Double
+  lapses : Int32
+}
+
+#derive(Eq)
+pub(all) struct Token {
+  text : String
+  key : String
+  is_word : Bool
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct TreeNode {
+  id : String
+  parent_id : String
+  root_id : String
+  kind : NodeKind
+  label : String
+  en : String
+  zh : String
+  created_at : Double
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Word {
+  id : String
+  word : String
+  phonetic : String
+  definition : String
+  mastery : Int32
+  srs : SrsState
+  created_at : Double
+  source : String
+  note : String
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct WordBook {
+  id : String
+  name : String
+  word_ids : Array[String]
+  builtin : Bool
+}
+
+// Type aliases
+
+// Traits

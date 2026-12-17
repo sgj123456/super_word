@@ -1,0 +1,266 @@
+///|
+/// 词库与生词本页面：词库管理、词表导入、词条列表。
+fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
+  let books = model.data.books
+  let book_chips : Array[Html] = []
+  for b in books {
+    let active = b.id == model.book_id
+    let count = b.word_ids.length()
+    book_chips.push(
+      @html.div(class=if active { "book-item active" } else { "book-item" }, [
+        @html.button(class="book-select", on_click=emit(BookSelect(b.id)), [
+          @html.span(class="book-name", b.name),
+          @html.span(class="book-count", "\{count}"),
+        ]),
+        if !b.builtin {
+          @html.button(
+            class="icon-btn small",
+            title="删除词库",
+            on_click=emit(BookDelete(b.id)),
+            "✕",
+          )
+        } else {
+          @html.nothing
+        },
+      ]),
+    )
+  }
+  let current_book = @lib.find_book(model.data, model.book_id)
+  let book_name = match current_book {
+    Some(b) => b.name
+    None => "未选择词库"
+  }
+  let all_words = @lib.book_words(model.data, model.book_id)
+  let filtered : Array[Word] = []
+  let query = model.word_search.trim().to_owned().to_lower()
+  for w in all_words {
+    if model.word_filter >= 0 && w.mastery != model.word_filter {
+      continue
+    }
+    if query != "" &&
+      !w.word.to_lower().contains(query) &&
+      !w.definition.to_lower().contains(query) {
+      continue
+    }
+    filtered.push(w)
+  }
+  // 按掌握度统计
+  let mut c0 = 0
+  let mut c1 = 0
+  let mut c2 = 0
+  let mut c3 = 0
+  for w in all_words {
+    match w.mastery {
+      0 => c0 += 1
+      1 => c1 += 1
+      2 => c2 += 1
+      3 => c3 += 1
+      _ => c0 += 1
+    }
+  }
+  let filter_chips : Array[Html] = [
+    chip(
+      "全部 \{all_words.length()}",
+      model.word_filter == -1,
+      emit(WordFilter(-1)),
+    ),
+    chip("生词 \{c0}", model.word_filter == 0, emit(WordFilter(0))),
+    chip("眼熟 \{c1}", model.word_filter == 1, emit(WordFilter(1))),
+    chip("熟悉 \{c2}", model.word_filter == 2, emit(WordFilter(2))),
+    chip("掌握 \{c3}", model.word_filter == 3, emit(WordFilter(3))),
+  ]
+  // 词条行
+  let rows : Array[Html] = []
+  let max_show = 200
+  let shown = filtered.length().min(max_show)
+  for i in 0..<shown {
+    let w = filtered[i]
+    let next_m = (w.mastery + 1) % 4
+    let due_txt = if w.srs.reps == 0 {
+      "新词"
+    } else {
+      "已复习 \{w.srs.reps} 次 · 间隔 \{w.srs.interval} 天"
+    }
+    let editing = model.edit_word_id == w.id
+    let main_children : Array[Html] = [
+      @html.div(class="word-line", [
+        @html.button(
+          class="word-link",
+          on_click=emit(LookupWord(w.word)),
+          w.word,
+        ),
+        phonetic_text(w.phonetic),
+      ]),
+    ]
+    let action_children : Array[Html] = []
+    if editing {
+      main_children.push(
+        @html.input(
+          class="text-input edit-input",
+          value=model.edit_word_def,
+          placeholder="中文释义…",
+          on_input=emit.map(s => WordEditDef(s)),
+        ),
+      )
+      main_children.push(
+        @html.input(
+          class="text-input edit-input",
+          value=model.edit_word_phon,
+          placeholder="音标（可选）…",
+          on_input=emit.map(s => WordEditPhon(s)),
+        ),
+      )
+      action_children.push(
+        @html.button(
+          class="btn btn-primary small-btn",
+          on_click=emit(WordEditSave),
+          "保存",
+        ),
+      )
+      action_children.push(
+        @html.button(
+          class="btn btn-ghost small-btn",
+          on_click=emit(WordEditCancel),
+          "取消",
+        ),
+      )
+    } else {
+      main_children.push(
+        @html.div(
+          class=if w.definition == "" { "word-def muted" } else { "word-def" },
+          if w.definition == "" {
+            "（暂无释义，可点击单词查看词典或手动导入）"
+          } else {
+            w.definition
+          },
+        ),
+      )
+      main_children.push(@html.div(class="word-meta", due_txt))
+      action_children.push(
+        @html.button(
+          class="chip mastery-chip mastery-\{mastery_class(w.mastery)}",
+          title="点击切换掌握度",
+          on_click=emit(WordMastery(w.id, next_m)),
+          mastery_label(w.mastery),
+        ),
+      )
+      action_children.push(
+        @html.button(
+          class="icon-btn small",
+          title="编辑释义",
+          on_click=emit(WordEditStart(w.id)),
+          "✎",
+        ),
+      )
+      action_children.push(
+        @html.button(
+          class="icon-btn small",
+          title="从当前词库移除",
+          on_click=emit(WordDelete(w.id)),
+          "✕",
+        ),
+      )
+    }
+    rows.push(
+      @html.div(class="word-row", [
+        @html.div(class="word-main", main_children),
+        @html.div(class="word-actions", action_children),
+      ]),
+    )
+  }
+  let list_children : Array[Html] = []
+  if filtered.is_empty() {
+    list_children.push(
+      empty_hint(
+        if all_words.is_empty() {
+          "当前词库还没有单词。可以在上方导入词表，或在阅读/查词页面把单词加入生词本。"
+        } else {
+          "没有符合筛选条件的单词，试试调整搜索或掌握度筛选。"
+        },
+      ),
+    )
+  } else {
+    list_children.push(@html.div(class="word-list", rows))
+    if filtered.length() > max_show {
+      list_children.push(
+        @html.div(
+          class="muted small-note",
+          "仅显示前 \{max_show} 个结果（共 \{filtered.length()} 个），请用搜索或筛选缩小范围。",
+        ),
+      )
+    }
+  }
+  @html.div(class="page-stack", [
+    // 词库选择
+    @html.div(class="card", [
+      section_head("词库", [
+        @html.form(class="inline-form", on_submit=emit(BookCreate), [
+          @html.input(
+            class="text-input",
+            value=model.new_book_name,
+            placeholder="新词库名称…",
+            on_input=emit.map(s => NewBookName(s)),
+          ),
+          @html.button(class="btn btn-primary", type_="submit", "创建词库"),
+        ]),
+      ]),
+      @html.div(class="book-bar", book_chips),
+      @html.div(
+        class="muted small-note",
+        "提示：删除词库不会影响其他词库中仍被引用的单词；「生词本」为内置词库。",
+      ),
+    ]),
+    // 导入
+    @html.div(class="card", [
+      section_head("导入词表 → \{book_name}", [
+        if model.file_loading {
+          @html.span(class="muted", "读取文件中…")
+        } else {
+          @html.button(
+            class="btn btn-ghost",
+            on_click=emit(ImportPickFile),
+            "📄 选择文件",
+          )
+        },
+      ]),
+      @html.div(
+        class="muted small-note",
+        "支持粘贴多行文本，每行一个词；也可用逗号或 Tab 分隔：word、word,释义、word,音标,释义。未提供释义时会自动从内置词典补全。",
+      ),
+      @html.textarea(
+        class="textarea",
+        value=model.import_text,
+        rows=6,
+        placeholder="例如：\nabandon\nbenefit,利益; 有益于\ncurious,/ˈkjuəriəs/,好奇的",
+        on_input=emit.map(s => ImportText(s)),
+        "",
+      ),
+      @html.div(class="row wrap", [
+        @html.button(
+          class="btn btn-primary",
+          on_click=emit(ImportSubmit),
+          "导入到当前词库",
+        ),
+        @html.button(
+          class="btn btn-ghost",
+          on_click=emit(ImportClear),
+          "清空",
+        ),
+      ]),
+      ok_line(model.import_msg),
+    ]),
+    // 词条列表
+    @html.div(class="card", [
+      section_head("词条列表 · \{book_name}", [
+        @html.input(
+          class="text-input search-input",
+          value=model.word_search,
+          placeholder="搜索单词或释义…",
+          on_input=emit.map(s => WordSearch(s)),
+        ),
+      ]),
+      @html.div(class="row wrap", filter_chips),
+      @html.div(class="list-wrap", list_children),
+    ]),
+  ])
+}

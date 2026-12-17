@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "sgj123456/super_word/main"
+
+import {
+  "moonbitlang/core/async/js_async",
+  "sgj123456/super_word/lib",
+}
+
+// Values
+pub fn ask_confirm(String) -> Bool
+
+pub fn current_now() -> Double
+
+pub fn current_today() -> String
+
+pub fn dict_load_raw(String) -> Int32
+
+pub fn dict_lookup(String) -> @lib.DictEntry?
+
+pub fn dict_size() -> Int32
+
+pub fn persistent_get() -> String
+
+pub fn persistent_set(String) -> Unit
+
+pub fn read_text_file_async() -> @js_async.Promise[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+type Model
+
+type Msg
+
+#derive(Eq)
+type Page
+
+// Type aliases
+
+// Traits

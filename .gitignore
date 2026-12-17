@@ -1,0 +1,13 @@
+# build outputs
+target/
+dist/
+_build/
+.mooncakes/
+node_modules/
+
+# misc
+*.log
+.DS_Store
+
+# agent workspace metadata
+.zcode/

@@ -1,0 +1,258 @@
+///|
+using @lib {
+  type QuizItem,
+  normalize_word,
+  tokenize,
+  split_paragraphs,
+  parse_word_list,
+  empty_srs,
+  srs_review,
+  due_at,
+  build_review_queue,
+  due_review_count,
+  new_word_count,
+  make_word,
+  default_state,
+  prev_date,
+  next_date,
+  last_n_days,
+  record_review,
+  find_review_log,
+  accuracy_pct,
+  streak_days,
+  parse_chat_response,
+  parse_passage_content,
+  parse_questions_content,
+  parse_expansion_content,
+  parse_translation_content,
+  make_self_quiz,
+  add_word_to_book,
+  remove_word_from_book,
+  find_book,
+  find_word,
+}
+
+///|
+test "normalize_word" {
+  assert_true(normalize_word("  Apple! ") == "apple")
+  assert_true(normalize_word("Don't") == "don't")
+  assert_true(normalize_word("'hello'") == "hello")
+  assert_true(normalize_word("well-known") == "well-known")
+  assert_true(normalize_word("你好abc") == "abc")
+}
+
+///|
+test "tokenize keeps punctuation and words" {
+  let toks = tokenize("Hello, world! Don't stop.")
+  let words : Array[String] = []
+  for t in toks {
+    if t.is_word {
+      words.push(t.key)
+    }
+  }
+  assert_true(words == ["hello", "world", "don't", "stop"])
+  let joined = toks.map(t => t.text).join("")
+  assert_true(joined == "Hello, world! Don't stop.")
+}
+
+///|
+test "split_paragraphs" {
+  let ps = split_paragraphs(
+    "Para one.\n\nPara two line1\nline2.\n\nPara three.",
+  )
+  assert_true(ps.length() == 3)
+  assert_true(ps[0] == "Para one.")
+  assert_true(ps[1] == "Para two line1 line2.")
+  let ps2 = split_paragraphs("Line A\nLine B")
+  assert_true(ps2 == ["Line A", "Line B"])
+}
+
+///|
+test "parse_word_list" {
+  let input = "# comment\napple\nbanana,香蕉\ncat,/kæt/,猫\ndog,ˈdɔg\n\n"
+  let items = parse_word_list(input)
+  assert_true(items.length() == 4)
+  assert_true(items[0].word == "apple")
+  assert_true(items[0].definition == "")
+  assert_true(items[1].word == "banana")
+  assert_true(items[1].definition == "香蕉")
+  assert_true(items[2].word == "cat")
+  assert_true(items[2].phonetic == "kæt")
+  assert_true(items[2].definition == "猫")
+  assert_true(items[3].word == "dog")
+  assert_true(items[3].phonetic == "ˈdɔg")
+}
+
+///|
+test "srs progression" {
+  let now = 1000000.0
+  let s0 = empty_srs()
+  let s1 = srs_review(s0, 2, now)
+  assert_true(s1.reps == 1)
+  assert_true(s1.interval == 1)
+  assert_true(s1.due == due_at(now, 1))
+  let s2 = srs_review(s1, 2, now)
+  assert_true(s2.interval == 3)
+  let s3 = srs_review(s2, 2, now)
+  assert_true(s3.interval == 8)
+  let s4 = srs_review(s3, 0, now)
+  assert_true(s4.reps == 0)
+  assert_true(s4.lapses == 1)
+  assert_true(s4.due == now + 600000.0)
+  let s5 = srs_review(s0, 3, now)
+  assert_true(s5.interval == 3)
+  assert_true(s5.ease > 2.5)
+}
+
+///|
+test "review queue: due reviews first, new capped" {
+  let now = 10.0 * 86400000.0
+  let w1 = make_word("a", "", "甲", "t", now)
+  let w2 = make_word("b", "", "乙", "t", now)
+  let w3 = make_word("c", "", "丙", "t", now)
+  let w4 = {
+    ..make_word("d", "", "丁", "t", now),
+    srs: { ease: 2.5, interval: 1, reps: 1, due: now - 100.0, lapses: 0, },
+  }
+  let w5 = {
+    ..make_word("e", "", "戊", "t", now),
+    srs: { ease: 2.5, interval: 1, reps: 1, due: now - 500.0, lapses: 0, },
+  }
+  let q = build_review_queue([w1, w2, w3, w4, w5], now, 2)
+  assert_true(q.length() == 4)
+  assert_true(q[0] == "e")
+  assert_true(q[1] == "d")
+  assert_true(q[2] == "a")
+  assert_true(q[3] == "b")
+  assert_true(due_review_count([w1, w2, w3, w4, w5], now) == 2)
+  assert_true(new_word_count([w1, w2, w3, w4, w5]) == 3)
+}
+
+///|
+test "date helpers" {
+  assert_true(prev_date("2026-03-01") == "2026-02-28")
+  assert_true(prev_date("2024-03-01") == "2024-02-29")
+  assert_true(prev_date("2026-01-01") == "2025-12-31")
+  assert_true(next_date("2024-02-28") == "2024-02-29")
+  let days = last_n_days("2026-01-03", 3)
+  assert_true(days == ["2026-01-01", "2026-01-02", "2026-01-03"])
+}
+
+///|
+test "review logs and streak" {
+  let logs = record_review([], "2026-01-01", true)
+  let logs = record_review(logs, "2026-01-01", false)
+  let log = find_review_log(logs, "2026-01-01").unwrap()
+  assert_true(log.reviewed == 2)
+  assert_true(log.correct == 1)
+  assert_true(accuracy_pct(log) == 50)
+  let logs = record_review(logs, "2026-01-02", true)
+  assert_true(streak_days(logs, "2026-01-02") == 2)
+  assert_true(streak_days(logs, "2026-01-01") == 1)
+  assert_true(streak_days(logs, "2026-01-05") == 0)
+}
+
+///|
+test "llm response parsing" {
+  let ok_body = "{\"choices\":[{\"message\":{\"content\":\"hello\"}}]}"
+  assert_true(parse_chat_response(ok_body) == Ok("hello"))
+  let err_body = "{\"error\":{\"message\":\"bad key\"}}"
+  assert_true(parse_chat_response(err_body) is Err(e) && e.contains("bad key"))
+  assert_true(parse_chat_response("not json") is Err(_))
+}
+
+///|
+test "extract json from fenced content" {
+  let content = "Here you go:\n```json\n{\"title\":\"T\",\"passage\":\"Hello world.\",\"translation\":\"你好\"}\n```\n"
+  let draft = parse_passage_content(content).unwrap()
+  assert_true(draft.title == "T")
+  assert_true(draft.passage == "Hello world.")
+  assert_true(draft.zh == "你好")
+  let qs = parse_questions_content(
+    "{\"questions\":[{\"question\":\"Q1?\",\"options\":[\"A\",\"B\",\"C\",\"D\"],\"answer\":2,\"explanation\":\"因为C\"}]}",
+  ).unwrap()
+  assert_true(qs.length() == 1)
+  assert_true(qs[0].answer == 2)
+  assert_true(qs[0].options[2] == "C")
+  let qs2 = parse_questions_content(
+    "{\"questions\":[{\"question\":\"Q?\",\"options\":[\"w1\",\"w2\"],\"answer\":\"B\"}]}",
+  ).unwrap()
+  assert_true(qs2[0].answer == 1)
+  let ex = parse_expansion_content(
+    "{\"title\":\"Branch\",\"en\":\"New text.\",\"zh\":\"新文本\"}",
+  ).unwrap()
+  assert_true(ex.title == "Branch" && ex.en == "New text.")
+  assert_true(
+    parse_translation_content("{\"translation\":\"中文\"}") == Ok("中文"),
+  )
+  assert_true(
+    parse_translation_content("纯文本翻译") == Ok("纯文本翻译"),
+  )
+}
+
+///|
+test "self quiz generation" {
+  let items : Array[QuizItem] = [
+    { word: "apple", definition: "苹果", },
+    { word: "book", definition: "书", },
+    { word: "cat", definition: "猫", },
+    { word: "dog", definition: "狗", },
+    { word: "egg", definition: "蛋", },
+    { word: "fish", definition: "鱼", },
+  ]
+  let qs = make_self_quiz(items, 5, 12345)
+  assert_true(qs.length() == 5)
+  for q in qs {
+    assert_true(q.options.length() == 4)
+    assert_true(q.answer >= 0 && q.answer < q.options.length())
+    let uniq : Array[String] = []
+    for o in q.options {
+      assert_true(!uniq.contains(o))
+      uniq.push(o)
+    }
+    assert_true(q.direction == "en2zh" || q.direction == "zh2en")
+  }
+  let empty = make_self_quiz(
+    [
+      { word: "apple", definition: "苹果", },
+      { word: "book", definition: "书", },
+    ],
+    5,
+    1,
+  )
+  assert_true(empty.is_empty())
+}
+
+///|
+test "add/remove word helper" {
+  let data = default_state()
+  let w = make_word("testword", "t", "测试词", "manual", 1.0)
+  let (data2, added) = add_word_to_book(data, "notebook", w)
+  assert_true(added)
+  assert_true(
+    find_book(data2, "notebook").unwrap().word_ids.contains("testword"),
+  )
+  let data3 = remove_word_from_book(data2, "notebook", "testword")
+  assert_true(find_word(data3, "testword") is None)
+  let (data4, added2) = add_word_to_book(
+    data3,
+    "notebook",
+    make_word("abandon", "p", "放弃", "manual", 1.0),
+  )
+  assert_true(!added2)
+  assert_true(
+    find_book(data4, "notebook").unwrap().word_ids.contains("abandon"),
+  )
+}
+
+///|
+test "mock translation response end to end" {
+  let body = "{\"id\":\"mock-1\",\"object\":\"chat.completion\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"translation\\\":\\\"【模拟译文】Reading is a quiet journ…\\\"}\"},\"finish_reason\":\"stop\"}]}"
+  let content = parse_chat_response(body).unwrap()
+  assert_true(
+    content ==
+    "{\"translation\":\"【模拟译文】Reading is a quiet journ…\"}",
+  )
+  let zh = parse_translation_content(content)
+  assert_true(zh == Ok("【模拟译文】Reading is a quiet journ…"))
+}

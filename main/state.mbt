@@ -1,0 +1,291 @@
+///|
+/// 应用状态（Model）、页面枚举与消息（Msg）。
+using @lib {
+  type PersistedState,
+  type Word,
+  type WordBook,
+  type ReadingDoc,
+  type TreeNode,
+  type Passage,
+  type QuizRecord,
+  type LlmConfig,
+  type DictEntry,
+  type QuizQuestion,
+  type PassageDraft,
+  type QuizItem,
+}
+
+///|
+using @rabbita {type Val, type Html, type Emit, type Cmd, none, batch}
+
+///|
+#derive(Eq)
+enum Page {
+  Wordbooks
+  Review
+  Quiz
+  Reader
+  Passage
+  Tree
+  Stats
+  Settings
+}
+
+///|
+#derive(Eq)
+struct Model {
+  data : PersistedState
+  page : Page
+  // 词典加载状态
+  dict_loaded : Bool
+  dict_error : String
+  // 全局查词 / 单词面板
+  lookup_query : String
+  lookup_word : String
+  lookup_msg : String
+  // LLM 单词解释
+  explain_word : String
+  explain_loading : Bool
+  explain_result : String
+  explain_error : String
+  // 词库页
+  book_id : String
+  new_book_name : String
+  import_text : String
+  import_msg : String
+  word_search : String
+  word_filter : Int32
+  file_loading : Bool
+  edit_word_id : String
+  edit_word_def : String
+  edit_word_phon : String
+  // 复习页
+  review_queue : Array[String]
+  review_index : Int32
+  review_revealed : Bool
+  review_ok : Int32
+  review_total : Int32
+  // 自测页
+  quiz_questions : Array[QuizQuestion]
+  quiz_answers : Array[Int32]
+  quiz_saved : Bool
+  // 阅读器
+  doc_id : String
+  doc_import_title : String
+  doc_import_text : String
+  doc_import_msg : String
+  doc_translating : Int32
+  doc_translate_error : String
+  // 阅读理解题
+  rq_source_label : String
+  rq_questions : Array[QuizQuestion]
+  rq_answers : Array[Int32]
+  rq_loading : Bool
+  rq_error : String
+  rq_saved : Bool
+  // 短文生成
+  passage_words : String
+  passage_topic : String
+  passage_length : String
+  passage_loading : Bool
+  passage_error : String
+  passage_result : PassageDraft?
+  // 阅读树
+  tree_root_id : String
+  tree_expanding : String
+  tree_error : String
+  tree_collapsed : Array[String]
+  // 设置表单
+  form_proxy : String
+  form_base_url : String
+  form_api_key : String
+  form_model : String
+  form_temperature : String
+  settings_msg : String
+}
+
+///|
+enum Msg {
+  Nav(Page)
+  DictLoaded(Result[String, Error])
+  // 查词
+  LookupQuery(String)
+  LookupWord(String)
+  LookupClose
+  LookupAddToNotebook
+  LookupMastery(Int32)
+  ExplainStart(String)
+  ExplainDone(Result[String, Error])
+  // 词库
+  BookSelect(String)
+  NewBookName(String)
+  BookCreate
+  BookDelete(String)
+  ImportText(String)
+  ImportSubmit
+  ImportPickFile
+  ImportFileDone(Result[String, Error])
+  ImportClear
+  WordSearch(String)
+  WordFilter(Int32)
+  WordDelete(String)
+  WordMastery(String, Int32)
+  WordEditStart(String)
+  WordEditDef(String)
+  WordEditPhon(String)
+  WordEditSave
+  WordEditCancel
+  // 复习
+  ReviewStart
+  ReviewReveal
+  ReviewRate(Int32)
+  // 自测
+  QuizStart
+  QuizAnswer(Int32, Int32)
+  QuizReset
+  // 阅读器
+  DocSelect(String)
+  DocImportTitle(String)
+  DocImportText(String)
+  DocImportSubmit
+  DocImportPickFile
+  DocImportFileDone(Result[String, Error])
+  DocDelete(String)
+  DocTranslatePara(Int32)
+  DocTranslateDone(Int32, Result[String, Error])
+  DocQuestionsStart(Int32)
+  // 阅读题
+  RqAnswer(Int32, Int32)
+  RqReset
+  RqQuestionsDone(Result[String, Error])
+  RqFromPassage
+  // 短文
+  PassageWords(String)
+  PassageTopic(String)
+  PassageLength(String)
+  PassageGenerate
+  PassageDone(Result[String, Error])
+  PassageClear
+  PassageToDoc
+  PassageQuestions
+  // 阅读树
+  TreeAddWordRoot(String)
+  TreeAddParaRoot(String, String)
+  TreeSelectRoot(String)
+  TreeExpand(String)
+  TreeExpandDone(String, Result[String, Error])
+  TreeDelete(String)
+  TreeToggle(String)
+  // 设置
+  SettingsProxy(String)
+  SettingsBaseUrl(String)
+  SettingsApiKey(String)
+  SettingsModel(String)
+  SettingsTemperature(String)
+  SettingsSave
+}
+
+///|
+fn initial_model(data : PersistedState) -> Model {
+  let llm = data.llm
+  let mut first_book = @lib.notebook_id()
+  for b in data.books {
+    if !b.builtin && first_book == @lib.notebook_id() {
+      first_book = b.id
+    }
+  }
+  if first_book == @lib.notebook_id() && data.books.length() > 0 {
+    first_book = data.books[0].id
+  }
+  let first_doc = if data.docs.length() > 0 { data.docs[0].id } else { "" }
+  let mut first_root = ""
+  for n in data.nodes {
+    if n.parent_id == "" {
+      first_root = n.id
+      break
+    }
+  }
+  {
+    data,
+    page: Wordbooks,
+    dict_loaded: false,
+    dict_error: "",
+    lookup_query: "",
+    lookup_word: "",
+    lookup_msg: "",
+    explain_word: "",
+    explain_loading: false,
+    explain_result: "",
+    explain_error: "",
+    book_id: first_book,
+    new_book_name: "",
+    import_text: "",
+    import_msg: "",
+    word_search: "",
+    word_filter: -1,
+    file_loading: false,
+    edit_word_id: "",
+    edit_word_def: "",
+    edit_word_phon: "",
+    review_queue: [],
+    review_index: 0,
+    review_revealed: false,
+    review_ok: 0,
+    review_total: 0,
+    quiz_questions: [],
+    quiz_answers: [],
+    quiz_saved: false,
+    doc_id: first_doc,
+    doc_import_title: "",
+    doc_import_text: "",
+    doc_import_msg: "",
+    doc_translating: -1,
+    doc_translate_error: "",
+    rq_source_label: "",
+    rq_questions: [],
+    rq_answers: [],
+    rq_loading: false,
+    rq_error: "",
+    rq_saved: false,
+    passage_words: "",
+    passage_topic: "",
+    passage_length: "约 120 词",
+    passage_loading: false,
+    passage_error: "",
+    passage_result: None,
+    tree_root_id: first_root,
+    tree_expanding: "",
+    tree_error: "",
+    tree_collapsed: [],
+    form_proxy: llm.proxy_url,
+    form_base_url: llm.base_url,
+    form_api_key: llm.api_key,
+    form_model: llm.model,
+    form_temperature: llm.temperature.to_string(),
+    settings_msg: "",
+  }
+}
+
+///|
+fn page_title(page : Page) -> String {
+  match page {
+    Wordbooks => "词库与生词本"
+    Review => "间隔重复复习"
+    Quiz => "自测练习"
+    Reader => "英文阅读与解析"
+    Passage => "选词生成短文"
+    Tree => "无限阅读树"
+    Stats => "学习数据统计"
+    Settings => "LLM 与代理设置"
+  }
+}
+
+///|
+fn mastery_class(mastery : Int32) -> String {
+  @lib.mastery_class(mastery)
+}
+
+///|
+fn mastery_label(mastery : Int32) -> String {
+  @lib.mastery_label(mastery)
+}

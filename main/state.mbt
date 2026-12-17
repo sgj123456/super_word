@@ -13,6 +13,7 @@ using @lib {
   type QuizQuestion,
   type PassageDraft,
   type QuizItem,
+  type Prefs,
 }
 
 ///|
@@ -35,6 +36,7 @@ enum Page {
 #derive(Eq)
 struct Model {
   data : PersistedState
+  prefs : Prefs
   page : Page
   // 词典加载状态
   dict_loaded : Bool
@@ -102,6 +104,9 @@ struct Model {
   form_model : String
   form_temperature : String
   settings_msg : String
+  form_daily_goal : String
+  form_daily_new : String
+  plan_msg : String
 }
 
 ///|
@@ -183,10 +188,13 @@ enum Msg {
   SettingsModel(String)
   SettingsTemperature(String)
   SettingsSave
+  SettingsDailyGoal(String)
+  SettingsDailyNew(String)
+  SettingsSavePlan
 }
 
 ///|
-fn initial_model(data : PersistedState) -> Model {
+fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
   let llm = data.llm
   let mut first_book = @lib.notebook_id()
   for b in data.books {
@@ -207,6 +215,7 @@ fn initial_model(data : PersistedState) -> Model {
   }
   {
     data,
+    prefs,
     page: Wordbooks,
     dict_loaded: false,
     dict_error: "",
@@ -263,6 +272,9 @@ fn initial_model(data : PersistedState) -> Model {
     form_model: llm.model,
     form_temperature: llm.temperature.to_string(),
     settings_msg: "",
+    form_daily_goal: prefs.daily_review_goal.to_string(),
+    form_daily_new: prefs.daily_new_limit.to_string(),
+    plan_msg: "",
   }
 }
 

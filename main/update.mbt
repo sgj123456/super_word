@@ -11,6 +11,17 @@ fn save_cmd(data : PersistedState) -> Cmd {
 }
 
 ///|
+fn save_prefs_cmd(prefs : Prefs) -> Cmd {
+  let text = @lib.prefs_to_json(prefs)
+  @rabbita.effect(async fn() noraise { prefs_set(text) })
+}
+
+///|
+fn load_prefs() -> Prefs {
+  @lib.prefs_from_json(prefs_get())
+}
+
+///|
 fn normalize_loaded(data : PersistedState) -> PersistedState {
   let mut out = data
   if @lib.find_book(out, @lib.notebook_id()) is None {
@@ -263,6 +274,20 @@ fn truncate_label(text : String) -> String {
     t[:42].to_owned() + "…"
   } else {
     t
+  }
+}
+
+///|
+fn parse_goal_input(text : String, fallback : Int32) -> Int32 {
+  let t = text.trim().to_owned()
+  if t == "" {
+    return fallback
+  }
+  let n = digits_only(t)
+  if n < 0 {
+    fallback
+  } else {
+    n
   }
 }
 
@@ -732,7 +757,11 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
     // ----- 复习 -----
     ReviewStart => {
       let now = current_now()
-      let queue = @lib.build_review_queue(model.data.words, now, 20)
+      let queue = @lib.build_review_queue(
+        model.data.words,
+        now,
+        model.prefs.daily_new_limit,
+      )
       (
         {
           ..model,
@@ -1424,6 +1453,34 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
     SettingsModel(s) => ({ ..model, form_model: s, settings_msg: "", }, none)
     SettingsTemperature(s) =>
       ({ ..model, form_temperature: s, settings_msg: "", }, none)
+    SettingsDailyGoal(s) =>
+      ({ ..model, form_daily_goal: s, plan_msg: "", }, none)
+    SettingsDailyNew(s) => ({ ..model, form_daily_new: s, plan_msg: "", }, none)
+    SettingsSavePlan => {
+      let goal = parse_goal_input(
+        model.form_daily_goal,
+        model.prefs.daily_review_goal,
+      ).clamp(min=1, max=500)
+      let limit = parse_goal_input(
+        model.form_daily_new,
+        model.prefs.daily_new_limit,
+      ).clamp(min=1, max=100)
+      let prefs = {
+        ..model.prefs,
+        daily_review_goal: goal,
+        daily_new_limit: limit,
+      }
+      (
+        {
+          ..model,
+          prefs,
+          form_daily_goal: goal.to_string(),
+          form_daily_new: limit.to_string(),
+          plan_msg: "学习计划已保存：每日复习目标 \{goal} 词，每日新词上限 \{limit} 词。",
+        },
+        none,
+      )
+    }
     SettingsSave => {
       let temp = parse_temperature(model.form_temperature)
       let cfg : LlmConfig = {
@@ -1460,9 +1517,17 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
 ///|
 fn update(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
   let (next, cmd) = apply(model, msg, emit)
+  let cmds : Array[Cmd] = []
   if next.data != model.data {
-    (next, batch([cmd, save_cmd(next.data)]))
-  } else {
+    cmds.push(save_cmd(next.data))
+  }
+  if next.prefs != model.prefs {
+    cmds.push(save_prefs_cmd(next.prefs))
+  }
+  if cmds.is_empty() {
     (next, cmd)
+  } else {
+    cmds.push(cmd)
+    (next, batch(cmds))
   }
 }

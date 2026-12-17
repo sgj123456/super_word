@@ -23,6 +23,10 @@ pub fn persistent_get() -> String
 
 pub fn persistent_set(String) -> Unit
 
+pub fn prefs_get() -> String
+
+pub fn prefs_set(String) -> Unit
+
 pub fn read_text_file_async() -> @js_async.Promise[String]
 
 // Errors

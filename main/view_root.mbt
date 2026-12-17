@@ -4,7 +4,8 @@ fn app() -> Val[Html] {
   let (model, emit) = @rabbita.create_state_with_init(
     init=emit => {
       let data = load_state()
-      let m = initial_model(data)
+      let prefs = load_prefs()
+      let m = initial_model(data, prefs)
       let cmd = @http.get("./assets/dict.json").expect_text(
         emit.map(r => DictLoaded(r)),
       )
@@ -49,6 +50,12 @@ fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
   let now = current_now()
   let due = @lib.due_review_count(model.data.words, now)
   let new_n = @lib.new_word_count(model.data.words)
+  let today_log = @lib.find_review_log(model.data.review_logs, current_today())
+  let today_reviewed = match today_log {
+    Some(l) => l.reviewed
+    None => 0
+  }
+  let goal = model.prefs.daily_review_goal
   let dict_txt = if model.dict_loaded {
     "内置词典已加载（15000 词）"
   } else if model.dict_error != "" {
@@ -73,6 +80,10 @@ fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
       @html.div(class="mini-stat", [
         @html.span(class="muted", "新词 / 词条"),
         @html.strong("\{new_n} / \{model.data.words.length()}"),
+      ]),
+      @html.div(class="mini-stat", [
+        @html.span(class="muted", "今日复习 / 目标"),
+        @html.strong("\{today_reviewed} / \{goal}"),
       ]),
       @html.div(class="dict-status", dict_txt),
     ]),

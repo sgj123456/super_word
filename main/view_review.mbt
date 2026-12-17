@@ -15,6 +15,8 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
     Some(l) => @lib.accuracy_pct(l)
     None => 0
   }
+  let goal = model.prefs.daily_review_goal
+  let goal_pct = @lib.goal_progress_pct(today_reviewed, goal)
   let stat_cards = @html.div(class="stat-grid", [
     @html.div(class="stat-card", [
       @html.div(class="stat-value", "\{due}"),
@@ -32,6 +34,10 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
       @html.div(class="stat-value", "\{today_accuracy}%"),
       @html.div(class="stat-label", "今日正确率"),
     ]),
+    @html.div(class="stat-card", [
+      @html.div(class="stat-value", "\{goal_pct}%"),
+      @html.div(class="stat-label", "今日目标 \{today_reviewed}/\{goal}"),
+    ]),
   ])
   let body : Array[Html] = []
   let total_in_queue = model.review_queue.length()
@@ -44,7 +50,7 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
         ),
         @html.p(
           class="muted",
-          "系统会按艾宾浩斯间隔重复算法（SM-2 变体）安排复习：到期的复习词 + 最多 20 个新词。",
+          "系统会按艾宾浩斯间隔重复算法（SM-2 变体）安排复习：到期的复习词 + 最多 \{model.prefs.daily_new_limit} 个新词（可在设置页调整每日计划）。",
         ),
         @html.div(class="row", [
           btn("开始复习", emit(ReviewStart), "btn-primary btn-lg"),

@@ -160,8 +160,50 @@ fn view_settings(model : Model, emit : Emit[Msg]) -> Html {
       "提示：API Key 只存在当前浏览器 localStorage（key: superword:state:v1），不会上传到除你配置的代理以外的任何服务。",
     ),
   ]
+  let plan_children : Array[Html] = [
+    section_head("每日学习计划", [
+      @html.button(
+        class="btn btn-primary",
+        on_click=emit(SettingsSavePlan),
+        "保存计划",
+      ),
+    ]),
+    @html.div(
+      class="muted small-note",
+      "每日复习目标用于统计页与复习页的完成进度；每日新词上限控制每次开始一轮复习时加入的新词数量。",
+    ),
+    @html.div(class="form-grid", [
+      @html.div(class="form-field", [
+        @html.div(class="field-label", "每日复习目标（词）"),
+        @html.input(
+          class="text-input",
+          value=model.form_daily_goal,
+          placeholder="20",
+          on_input=emit.map(s => SettingsDailyGoal(s)),
+        ),
+      ]),
+      @html.div(class="form-field", [
+        @html.div(class="field-label", "每日新词上限（词）"),
+        @html.input(
+          class="text-input",
+          value=model.form_daily_new,
+          placeholder="20",
+          on_input=emit.map(s => SettingsDailyNew(s)),
+        ),
+      ]),
+    ]),
+    @html.div(class="row wrap", [
+      @html.button(
+        class="btn btn-primary",
+        on_click=emit(SettingsSavePlan),
+        "保存计划",
+      ),
+    ]),
+    ok_line(model.plan_msg),
+  ]
   @html.div(class="page-stack", [
     @html.div(class="card", status_children),
+    @html.div(class="card", plan_children),
     @html.div(class="card", form_children),
     @html.div(class="card", help_children),
   ])

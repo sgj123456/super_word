@@ -20,6 +20,13 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
   } else {
     0
   }
+  let today_reviewed = match
+    @lib.find_review_log(model.data.review_logs, today) {
+    Some(log) => log.reviewed
+    None => 0
+  }
+  let goal = model.prefs.daily_review_goal
+  let goal_pct = @lib.goal_progress_pct(today_reviewed, goal)
   let stat_cards = @html.div(class="stat-grid", [
     @html.div(class="stat-card", [
       @html.div(class="stat-value", "\{total}"),
@@ -134,6 +141,24 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
     @html.div(class="card", [
       section_head("掌握度分布", []),
       @html.div(class="dist-list", dist_rows),
+    ]),
+    @html.div(class="card", [
+      section_head("今日学习目标", [
+        if goal_pct >= 100 {
+          badge("已达标", "badge-ok")
+        } else {
+          badge("进行中", "badge-warn")
+        },
+      ]),
+      @html.div(class="goal-row", [
+        @html.div(
+          class="goal-label",
+          "今日复习进度：\{today_reviewed} / \{goal} 词",
+        ),
+        @html.div(class="progress-track", [
+          @html.div(class="progress-fill", style=["width: \{goal_pct}%"], ""),
+        ]),
+      ]),
     ]),
     @html.div(class="card", [
       section_head("近 14 天复习活动", [

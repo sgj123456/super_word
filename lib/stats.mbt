@@ -191,3 +191,17 @@ pub fn mastery_counts(words : Array[Word]) -> (Int32, Int32, Int32, Int32) {
   }
   (c0, c1, c2, c3)
 }
+
+///|
+/// 每日目标完成百分比（0-100）。
+pub fn goal_progress_pct(done : Int32, goal : Int32) -> Int32 {
+  if goal <= 0 {
+    if done > 0 {
+      100
+    } else {
+      0
+    }
+  } else {
+    (done * 100 / goal).clamp(min=0, max=100)
+  }
+}

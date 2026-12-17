@@ -1584,3 +1584,14 @@ h1, h2, h3, p {
   font-size: 13px;
   margin-top: 2px;
 }
+
+.goal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+}

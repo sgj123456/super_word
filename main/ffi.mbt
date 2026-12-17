@@ -3,6 +3,9 @@
 const STORAGE_KEY : String = "superword:state:v1"
 
 ///|
+const PREFS_KEY : String = "superword:prefs:v1"
+
+///|
 extern "js" fn storage_get(key : String) -> String =
   #|(key) => {
   #|  try { return window.localStorage.getItem(key) || "" } catch (_) { return "" }
@@ -77,4 +80,14 @@ pub fn persistent_get() -> String {
 ///|
 pub fn persistent_set(value : String) -> Unit {
   storage_set(STORAGE_KEY, value)
+}
+
+///|
+pub fn prefs_get() -> String {
+  storage_get(PREFS_KEY)
+}
+
+///|
+pub fn prefs_set(value : String) -> Unit {
+  storage_set(PREFS_KEY, value)
 }

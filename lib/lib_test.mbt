@@ -256,3 +256,28 @@ test "mock translation response end to end" {
   let zh = parse_translation_content(content)
   assert_true(zh == Ok("【模拟译文】Reading is a quiet journ…"))
 }
+
+///|
+test "prefs tolerant parsing" {
+  let base = default_prefs()
+  assert_true(base.daily_review_goal == 20 && base.daily_new_limit == 20)
+  let parsed = prefs_from_json("{\"daily_review_goal\":35}")
+  assert_true(parsed.daily_review_goal == 35)
+  assert_true(parsed.daily_new_limit == 20)
+  let bad = prefs_from_json("not json")
+  assert_true(bad == base)
+  let clamped = prefs_from_json("{\"daily_new_limit\":999,\"theme\":\"neon\"}")
+  assert_true(clamped.daily_new_limit == 100 && clamped.theme == "light")
+  let roundtrip = prefs_from_json(
+    prefs_to_json({ ..base, daily_review_goal: 42, theme: "dark", }),
+  )
+  assert_true(roundtrip.daily_review_goal == 42 && roundtrip.theme == "dark")
+}
+
+///|
+test "goal progress" {
+  assert_true(goal_progress_pct(0, 20) == 0)
+  assert_true(goal_progress_pct(10, 20) == 50)
+  assert_true(goal_progress_pct(30, 20) == 100)
+  assert_true(goal_progress_pct(5, 0) == 100)
+}

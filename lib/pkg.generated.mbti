@@ -24,6 +24,8 @@ pub fn day_ms() -> Double
 
 pub fn default_llm() -> LlmConfig
 
+pub fn default_prefs() -> Prefs
+
 pub fn default_state() -> PersistedState
 
 pub fn doc_paragraphs(ReadingDoc) -> Array[String]
@@ -51,6 +53,8 @@ pub fn find_word(PersistedState, String) -> Word?
 pub fn find_word_by_text(PersistedState, String) -> Word?
 
 pub fn first_word(String) -> String
+
+pub fn goal_progress_pct(Int32, Int32) -> Int32
 
 pub fn hello() -> String
 
@@ -97,6 +101,10 @@ pub fn parse_translation_content(String) -> Result[String, String]
 pub fn parse_word_list(String) -> Array[ImportedWord]
 
 pub fn passage_messages(Array[String], String, String) -> Array[(String, String)]
+
+pub fn prefs_from_json(String) -> Prefs
+
+pub fn prefs_to_json(Prefs) -> String
 
 pub fn prev_date(String) -> String
 
@@ -186,6 +194,13 @@ pub(all) struct PersistedState {
   quiz_records : Array[QuizRecord]
   llm : LlmConfig
   next_id : Int32
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Prefs {
+  daily_review_goal : Int32
+  daily_new_limit : Int32
+  theme : String
 }
 
 #derive(Eq)

@@ -102,3 +102,17 @@ extern "js" fn set_theme_js(theme : String) -> Unit =
 pub fn apply_theme(theme : String) -> Unit {
   set_theme_js(theme)
 }
+
+///|
+extern "js" fn is_text_input_js() -> Bool =
+  #|() => {
+  #|  const el = document.activeElement;
+  #|  if (!el) return false;
+  #|  const tag = (el.tagName || "").toUpperCase();
+  #|  return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable === true;
+  #|}
+
+///|
+pub fn is_text_input_focused() -> Bool {
+  is_text_input_js()
+}

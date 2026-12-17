@@ -1453,6 +1453,55 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
     SettingsModel(s) => ({ ..model, form_model: s, settings_msg: "", }, none)
     SettingsTemperature(s) =>
       ({ ..model, form_temperature: s, settings_msg: "", }, none)
+    KeyPressed(key) =>
+      if key == "Escape" {
+        if model.lookup_word != "" {
+          ({ ..model, lookup_word: "", lookup_msg: "", }, none)
+        } else if model.edit_word_id != "" {
+          (
+            {
+              ..model,
+              edit_word_id: "",
+              edit_word_def: "",
+              edit_word_phon: "",
+            },
+            none,
+          )
+        } else {
+          (model, none)
+        }
+      } else if is_text_input_focused() {
+        (model, none)
+      } else if model.page == Review {
+        let len = model.review_queue.length()
+        let start_or_reveal = key == " " || key == "Space" || key == "Enter"
+        if model.review_index >= len {
+          if start_or_reveal {
+            apply(model, ReviewStart, emit)
+          } else {
+            (model, none)
+          }
+        } else if start_or_reveal {
+          if !model.review_revealed {
+            ({ ..model, review_revealed: true, }, none)
+          } else {
+            (model, none)
+          }
+        } else if model.review_revealed &&
+          (key == "1" || key == "2" || key == "3" || key == "4") {
+          let grade = match key {
+            "1" => 0
+            "2" => 1
+            "3" => 2
+            _ => 3
+          }
+          apply(model, ReviewRate(grade), emit)
+        } else {
+          (model, none)
+        }
+      } else {
+        (model, none)
+      }
     SetTheme(theme) => {
       let t = if theme == "dark" { "dark" } else { "light" }
       apply_theme(t)

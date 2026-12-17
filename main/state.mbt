@@ -192,6 +192,7 @@ enum Msg {
   SettingsDailyNew(String)
   SettingsSavePlan
   SetTheme(String)
+  KeyPressed(String)
 }
 
 ///|

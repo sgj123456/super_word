@@ -196,6 +196,10 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
       class="muted small-note",
       "评分会更新该词的下次到期时间：忘记会重置进度并记为错误，其余记为记住。复习时会自动记录到学习统计。",
     ),
+    @html.div(
+      class="shortcut-hint",
+      "⌨️ 快捷键：空格 / 回车 显示答案（或开始/重开一轮），数字 1-4 评分（忘记 / 困难 / 良好 / 简单），Esc 关闭查词弹层。",
+    ),
   ]
   for item in body {
     review_card.push(item)

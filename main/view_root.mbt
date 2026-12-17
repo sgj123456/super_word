@@ -13,8 +13,14 @@ fn app() -> Val[Html] {
       (m, cmd)
     },
     update~,
+    subscriptions~,
   )
   model.view(m => view_root(m, emit))
+}
+
+///|
+fn subscriptions(_model : Model, emit : Emit[Msg]) -> @sub.Sub {
+  @sub.on_key_down(emit.map(kb => KeyPressed(kb.key())))
 }
 
 ///|

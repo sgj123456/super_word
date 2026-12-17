@@ -2,6 +2,8 @@ import {
   "moonbit-community/rabbita",
   "moonbit-community/rabbita/html",
   "moonbit-community/rabbita/http",
+  "moonbit-community/rabbita/sub",
+  "moonbit-community/rabbita/common",
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
   "moonbitlang/core/async/js_async",

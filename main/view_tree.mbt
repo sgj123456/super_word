@@ -127,6 +127,15 @@ fn view_tree(model : Model, emit : Emit[Msg]) -> Html {
   let head_children : Array[Html] = [
     section_head("无限阅读树", [
       @html.span(class="muted", "共 \{model.data.nodes.length()} 个节点"),
+      if roots.is_empty() {
+        @html.nothing
+      } else {
+        @html.button(
+          class="btn btn-ghost",
+          on_click=emit(ExportTreeMarkdown),
+          "⬇ 导出 Markdown",
+        )
+      },
     ]),
     @html.div(
       class="muted small-note",

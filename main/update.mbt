@@ -1428,6 +1428,38 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
         Err(e) => ({ ..m, tree_error: "衍生失败：\{e}", }, none)
       }
     }
+    ExportTreeMarkdown => {
+      let root_id = if model.tree_root_id != "" &&
+        find_node(model.data.nodes, model.tree_root_id) is Some(_) {
+        model.tree_root_id
+      } else {
+        first_root_id(model.data.nodes, [])
+      }
+      if root_id == "" {
+        (
+          {
+            ..model,
+            tree_error: "还没有可导出的阅读树，请先创建根节点。",
+          },
+          none,
+        )
+      } else {
+        let md = @lib.tree_to_markdown(model.data.nodes, root_id)
+        if md == "" {
+          (
+            {
+              ..model,
+              tree_error: "导出失败：未找到阅读树根节点",
+            },
+            none,
+          )
+        } else {
+          let filename = "super-word-reading-tree-\{current_today()}.md"
+          download_text(filename, md, "text/markdown;charset=utf-8")
+          ({ ..model, tree_error: "", }, none)
+        }
+      }
+    }
     TreeDelete(node_id) =>
       match find_node(model.data.nodes, node_id) {
         Some(_) if ask_confirm(

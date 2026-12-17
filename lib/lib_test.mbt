@@ -28,6 +28,7 @@ using @lib {
   make_backup,
   parse_backup,
   sort_words,
+  tree_to_markdown,
   parse_chat_response,
   parse_passage_content,
   parse_questions_content,
@@ -366,4 +367,46 @@ test "upcoming due forecast buckets" {
   let total = counts.iter().fold(init=0, (a, b) => a + b)
   assert_true(total == 3)
   assert_true(counts[7] == 0)
+}
+
+///|
+test "tree markdown export" {
+  let root : TreeNode = {
+    id: "r",
+    parent_id: "",
+    root_id: "r",
+    kind: ParagraphNode,
+    label: "Root Para",
+    en: "Root English paragraph.",
+    zh: "根段落译文",
+    created_at: 0.0,
+  }
+  let child : TreeNode = {
+    id: "c1",
+    parent_id: "r",
+    root_id: "r",
+    kind: ParagraphNode,
+    label: "Child One",
+    en: "Child English text.",
+    zh: "",
+    created_at: 0.0,
+  }
+  let grand : TreeNode = {
+    id: "g1",
+    parent_id: "c1",
+    root_id: "r",
+    kind: WordNode,
+    label: "curious",
+    en: "",
+    zh: "",
+    created_at: 0.0,
+  }
+  let md = tree_to_markdown([root, child, grand], "r")
+  assert_true(md.has_prefix("# Root Para"))
+  assert_true(md.contains("Root English paragraph."))
+  assert_true(md.contains("**译文：** 根段落译文"))
+  assert_true(md.contains("## Child One"))
+  assert_true(md.contains("### curious"))
+  assert_true(md.contains("> 类型：单词"))
+  assert_true(tree_to_markdown([root], "missing") == "")
 }

@@ -207,6 +207,7 @@ enum Msg {
   ExportData
   ImportDataPick
   ImportDataDone(Result[String, Error])
+  ExportTreeMarkdown
 }
 
 ///|

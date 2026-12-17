@@ -130,6 +130,8 @@ pub fn tokenize(String) -> Array[Token]
 
 pub fn translate_messages(String) -> Array[(String, String)]
 
+pub fn tree_to_markdown(Array[TreeNode], String) -> String
+
 pub fn upcoming_due_counts(Array[Word], Double, Int32) -> Array[Int32]
 
 pub fn update_word(PersistedState, Word) -> PersistedState

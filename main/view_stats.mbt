@@ -112,6 +112,28 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
       ]),
     )
   }
+  // 未来 7 天到期预测
+  let forecast = @lib.upcoming_due_counts(words, now, 7)
+  let forecast_cells : Array[Html] = []
+  for i in 0..<forecast.length() {
+    let label = if i == 0 {
+      "今天"
+    } else if i == 1 {
+      "明天"
+    } else {
+      "\{i} 天后"
+    }
+    let count = forecast[i]
+    forecast_cells.push(
+      @html.div(
+        class=if count > 0 { "forecast-cell active" } else { "forecast-cell" },
+        [
+          @html.div(class="forecast-num", count.to_string()),
+          @html.div(class="forecast-label", label),
+        ],
+      ),
+    )
+  }
   // 自测/阅读题记录
   let records = model.data.quiz_records
   let record_rows : Array[Html] = []
@@ -171,6 +193,16 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
       } else {
         @html.div(class="bar-chart", bars)
       },
+    ]),
+    @html.div(class="card", [
+      section_head("未来 7 天到期预测", [
+        @html.span(class="muted", "按当前复习进度估算"),
+      ]),
+      @html.div(class="forecast-grid", forecast_cells),
+      @html.div(
+        class="muted small-note",
+        "统计已学单词（已进入复习循环）的到期时间，不含尚未学习的新词；到期时间基于 SM-2 间隔重复算法。",
+      ),
     ]),
     @html.div(class="card", [
       section_head("自测与阅读题记录", [

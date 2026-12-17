@@ -21,6 +21,7 @@ using @lib {
   accuracy_pct,
   streak_days,
   goal_progress_pct,
+  upcoming_due_counts,
   prefs_from_json,
   prefs_to_json,
   default_prefs,
@@ -338,4 +339,31 @@ test "sort_words modes" {
   assert_true(ids(sort_words(words, "due"))[3] == "gamma")
   // 不修改原数组顺序
   assert_true(ids(words) == ["beta", "alpha", "gamma", "delta"])
+}
+
+///|
+test "upcoming due forecast buckets" {
+  let day = day_ms()
+  let now = 10.0 * day
+  let mk = fn(due : Double) -> Word {
+    {
+      ..make_word("w", "", "词", "t", 1.0),
+      srs: { ease: 2.5, interval: 1, reps: 1, due, lapses: 0, },
+    }
+  }
+  let words = [
+    mk(now - 100.0),
+    mk(now + 0.5 * day),
+    mk(now + 1.5 * day),
+    mk(now + 7.5 * day),
+    make_word("new", "", "新词", "t", 1.0),
+  ]
+  let counts = upcoming_due_counts(words, now, 7)
+  assert_true(counts.length() == 8)
+  assert_true(counts[0] == 1)
+  assert_true(counts[1] == 1)
+  assert_true(counts[2] == 1)
+  let total = counts.iter().fold(init=0, (a, b) => a + b)
+  assert_true(total == 3)
+  assert_true(counts[7] == 0)
 }

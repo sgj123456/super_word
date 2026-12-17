@@ -1891,3 +1891,40 @@ html[data-theme="dark"] .wd-saved.wd-due {
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
+
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+.forecast-cell {
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--subtle-bg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.forecast-cell.active {
+  border-color: #a5b4fc;
+  background: var(--brand-soft);
+}
+
+.forecast-num {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.forecast-cell.active .forecast-num {
+  color: var(--brand);
+}
+
+.forecast-label {
+  font-size: 11px;
+  color: var(--muted);
+}

@@ -205,3 +205,31 @@ pub fn goal_progress_pct(done : Int32, goal : Int32) -> Int32 {
     (done * 100 / goal).clamp(min=0, max=100)
   }
 }
+
+///|
+/// 未来 days 天到期预测：返回长度 days+1 的数组，
+/// 下标 0 表示今天（含已到期），下标 k 表示 k 天后到期；只统计已学过的词（reps>0）。
+pub fn upcoming_due_counts(
+  words : Array[Word],
+  now : Double,
+  days : Int32,
+) -> Array[Int32] {
+  let out : Array[Int32] = []
+  for _ in 0..<(days + 1) {
+    out.push(0)
+  }
+  for w in words {
+    if w.srs.reps > 0 {
+      let delta = w.srs.due - now
+      if delta <= 0.0 {
+        out[0] += 1
+      } else {
+        let offset = (delta / day_ms()).ceil().to_int()
+        if offset >= 1 && offset <= days {
+          out[offset] += 1
+        }
+      }
+    }
+  }
+  out
+}

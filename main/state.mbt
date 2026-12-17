@@ -57,6 +57,8 @@ struct Model {
   import_msg : String
   word_search : String
   word_filter : Int32
+  word_sort : String
+  word_page : Int32
   file_loading : Bool
   edit_word_id : String
   edit_word_def : String
@@ -137,6 +139,8 @@ enum Msg {
   ImportClear
   WordSearch(String)
   WordFilter(Int32)
+  WordSort(String)
+  WordPage(Int32)
   WordDelete(String)
   WordMastery(String, Int32)
   WordEditStart(String)
@@ -244,6 +248,8 @@ fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
     import_msg: "",
     word_search: "",
     word_filter: -1,
+    word_sort: "alpha",
+    word_page: 0,
     file_loading: false,
     edit_word_id: "",
     edit_word_def: "",

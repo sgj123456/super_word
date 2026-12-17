@@ -370,3 +370,43 @@ pub fn cleanup_words(data : PersistedState) -> PersistedState {
 pub fn doc_paragraphs(doc : ReadingDoc) -> Array[String] {
   split_paragraphs(doc.content)
 }
+
+///|
+/// 按指定方式排序词条（返回新数组，不修改入参顺序）。
+/// mode: alpha(字母) / added(最近添加) / mastery(掌握度低→高) / due(到期时间早→晚)
+pub fn sort_words(words : Array[Word], mode : String) -> Array[Word] {
+  let out = words.copy()
+  match mode {
+    "added" =>
+      out.sort_by((a, b) => {
+        let c = b.created_at.compare(a.created_at)
+        if c != 0 {
+          c
+        } else {
+          a.word.compare_ignore_ascii_case(b.word)
+        }
+      })
+    "mastery" =>
+      out.sort_by((a, b) => {
+        let c = a.mastery.compare(b.mastery)
+        if c != 0 {
+          c
+        } else {
+          a.word.compare_ignore_ascii_case(b.word)
+        }
+      })
+    "due" =>
+      out.sort_by((a, b) => {
+        let da = if a.srs.reps == 0 { 0.0 } else { a.srs.due }
+        let db = if b.srs.reps == 0 { 0.0 } else { b.srs.due }
+        let c = da.compare(db)
+        if c != 0 {
+          c
+        } else {
+          a.word.compare_ignore_ascii_case(b.word)
+        }
+      })
+    _ => out.sort_by((a, b) => a.word.compare_ignore_ascii_case(b.word))
+  }
+  out
+}

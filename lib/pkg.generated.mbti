@@ -118,6 +118,8 @@ pub fn record_review(Array[ReviewLog], String, Bool) -> Array[ReviewLog]
 
 pub fn remove_word_from_book(PersistedState, String, String) -> PersistedState
 
+pub fn sort_words(Array[Word], String) -> Array[Word]
+
 pub fn split_paragraphs(String) -> Array[String]
 
 pub fn srs_review(SrsState, Int32, Double) -> SrsState

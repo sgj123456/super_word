@@ -542,6 +542,7 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
           book_id: id,
           word_search: "",
           word_filter: -1,
+          word_page: 0,
           import_msg: "",
         },
         none,
@@ -696,8 +697,10 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
       }
     }
     ImportClear => ({ ..model, import_text: "", import_msg: "", }, none)
-    WordSearch(s) => ({ ..model, word_search: s, }, none)
-    WordFilter(f) => ({ ..model, word_filter: f, }, none)
+    WordSearch(s) => ({ ..model, word_search: s, word_page: 0, }, none)
+    WordFilter(f) => ({ ..model, word_filter: f, word_page: 0, }, none)
+    WordSort(mode) => ({ ..model, word_sort: mode, word_page: 0, }, none)
+    WordPage(p) => ({ ..model, word_page: p.max(0), }, none)
     WordDelete(word_id) => {
       let data2 = @lib.remove_word_from_book(model.data, model.book_id, word_id)
       ({ ..model, data: data2, }, none)

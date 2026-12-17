@@ -69,12 +69,41 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
     chip("熟悉 \{c2}", model.word_filter == 2, emit(WordFilter(2))),
     chip("掌握 \{c3}", model.word_filter == 3, emit(WordFilter(3))),
   ]
+  let sort_chips : Array[Html] = []
+  let sort_options : Array[(String, String)] = [
+    ("alpha", "字母顺序"),
+    ("added", "最近添加"),
+    ("mastery", "掌握度低→高"),
+    ("due", "到期时间"),
+  ]
+  for opt in sort_options {
+    let (mode, label) = opt
+    sort_chips.push(chip(label, model.word_sort == mode, emit(WordSort(mode))))
+  }
+  let sorted_words = @lib.sort_words(filtered, model.word_sort)
+  let page_size = 50
+  let total_pages = if filtered.is_empty() {
+    1
+  } else {
+    (filtered.length() + page_size - 1) / page_size
+  }
+  let current_page = if model.word_page >= total_pages {
+    total_pages - 1
+  } else if model.word_page < 0 {
+    0
+  } else {
+    model.word_page
+  }
+  let page_words : Array[Word] = []
+  let start_idx = current_page * page_size
+  let end_idx = (start_idx + page_size).min(sorted_words.length())
+  for idx in start_idx..<end_idx {
+    page_words.push(sorted_words[idx])
+  }
   // 词条行
   let rows : Array[Html] = []
-  let max_show = 200
-  let shown = filtered.length().min(max_show)
-  for i in 0..<shown {
-    let w = filtered[i]
+  for i in 0..<page_words.length() {
+    let w = page_words[i]
     let next_m = (w.mastery + 1) % 4
     let due_txt = if w.srs.reps == 0 {
       "新词"
@@ -187,12 +216,26 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
     )
   } else {
     list_children.push(@html.div(class="word-list", rows))
-    if filtered.length() > max_show {
+    if filtered.length() > page_size {
       list_children.push(
-        @html.div(
-          class="muted small-note",
-          "仅显示前 \{max_show} 个结果（共 \{filtered.length()} 个），请用搜索或筛选缩小范围。",
-        ),
+        @html.div(class="pager", [
+          @html.button(
+            class="btn btn-ghost small-btn",
+            disabled=current_page <= 0,
+            on_click=emit(WordPage(current_page - 1)),
+            "‹ 上一页",
+          ),
+          @html.span(
+            class="muted small-note",
+            "第 \{current_page + 1} / \{total_pages} 页 · 共 \{filtered.length()} 个结果",
+          ),
+          @html.button(
+            class="btn btn-ghost small-btn",
+            disabled=current_page >= total_pages - 1,
+            on_click=emit(WordPage(current_page + 1)),
+            "下一页 ›",
+          ),
+        ]),
       )
     }
   }
@@ -266,6 +309,10 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
         ),
       ]),
       @html.div(class="row wrap", filter_chips),
+      @html.div(class="row wrap", [
+        @html.span(class="muted small-note", "排序："),
+        @html.div(class="row wrap", sort_chips),
+      ]),
       @html.div(class="list-wrap", list_children),
     ]),
   ])

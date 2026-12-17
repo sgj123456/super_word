@@ -26,6 +26,7 @@ using @lib {
   default_prefs,
   make_backup,
   parse_backup,
+  sort_words,
   parse_chat_response,
   parse_passage_content,
   parse_questions_content,
@@ -304,4 +305,37 @@ test "backup roundtrip" {
   let decoded2 = parse_backup(raw_state).unwrap()
   assert_true(decoded2.0 == data)
   assert_true(decoded2.1 == default_prefs())
+}
+
+///|
+test "sort_words modes" {
+  let w1 = make_word("beta", "", "乙", "t", 10.0)
+  let w2 = make_word("alpha", "", "甲", "t", 30.0)
+  let w3 = {
+    ..make_word("gamma", "", "丙", "t", 20.0),
+    mastery: 3,
+    srs: { ease: 2.5, interval: 3, reps: 2, due: 500.0, lapses: 0, },
+  }
+  let w4 = {
+    ..make_word("delta", "", "丁", "t", 5.0),
+    srs: { ease: 2.5, interval: 1, reps: 1, due: 100.0, lapses: 0, },
+  }
+  let words = [w1, w2, w3, w4]
+  let ids = fn(arr : Array[Word]) -> Array[String] { arr.map(w => w.id) }
+  assert_true(
+    ids(sort_words(words, "alpha")) == ["alpha", "beta", "delta", "gamma"],
+  )
+  assert_true(
+    ids(sort_words(words, "added")) == ["alpha", "gamma", "beta", "delta"],
+  )
+  assert_true(
+    ids(sort_words(words, "mastery")) == ["alpha", "beta", "delta", "gamma"],
+  )
+  // due：新词（视为 0）在前，其后按到期时间升序
+  assert_true(ids(sort_words(words, "due"))[0] == "alpha")
+  assert_true(ids(sort_words(words, "due"))[1] == "beta")
+  assert_true(ids(sort_words(words, "due"))[2] == "delta")
+  assert_true(ids(sort_words(words, "due"))[3] == "gamma")
+  // 不修改原数组顺序
+  assert_true(ids(words) == ["beta", "alpha", "gamma", "delta"])
 }

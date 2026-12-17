@@ -1928,3 +1928,28 @@ html[data-theme="dark"] .wd-saved.wd-due {
   font-size: 11px;
   color: var(--muted);
 }
+
+html[data-theme="dark"] .tree-card-root .tree-wrap > .tree-node > .tree-card {
+  background: linear-gradient(180deg, #1b2138, #141a2e);
+  border-color: #4338ca;
+}
+
+html[data-theme="dark"] .tree-children {
+  border-left-color: #3730a3;
+}
+
+html[data-theme="dark"] .tree-card .tree-label {
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .book-select,
+html[data-theme="dark"] .word-link,
+html[data-theme="dark"] .record-score {
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .lookup-def.muted,
+html[data-theme="dark"] .word-def.muted,
+html[data-theme="dark"] .review-def.muted {
+  color: var(--muted);
+}

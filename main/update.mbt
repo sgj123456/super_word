@@ -808,14 +808,31 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
         )
       }
     // ----- 自测 -----
+    QuizScope(scope) => ({ ..model, quiz_scope: scope, }, none)
+    QuizCount(n) => ({ ..model, quiz_count: n.clamp(min=1, max=50), }, none)
     QuizStart => {
+      let effective_scope = if model.quiz_scope == "all" ||
+        @lib.find_book(model.data, model.quiz_scope) is Some(_) {
+        model.quiz_scope
+      } else {
+        "all"
+      }
+      let source = if effective_scope == "all" {
+        model.data.words
+      } else {
+        @lib.book_words(model.data, effective_scope)
+      }
       let items : Array[QuizItem] = []
-      for w in model.data.words {
+      for w in source {
         if w.definition != "" && w.word != "" {
           items.push({ word: w.word, definition: w.definition, })
         }
       }
-      let qs = @lib.make_self_quiz(items, 10, current_now().to_int())
+      let qs = @lib.make_self_quiz(
+        items,
+        model.quiz_count,
+        current_now().to_int(),
+      )
       let answers : Array[Int32] = []
       for _ in 0..<qs.length() {
         answers.push(-1)

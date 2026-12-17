@@ -3,14 +3,44 @@
 fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
   let questions = model.quiz_questions
   let answers = model.quiz_answers
+  let effective_scope = if model.quiz_scope == "all" ||
+    @lib.find_book(model.data, model.quiz_scope) is Some(_) {
+    model.quiz_scope
+  } else {
+    "all"
+  }
+  let source = if effective_scope == "all" {
+    model.data.words
+  } else {
+    @lib.book_words(model.data, effective_scope)
+  }
   let eligible = {
     let mut n = 0
-    for w in model.data.words {
+    for w in source {
       if w.definition != "" && w.word != "" {
         n += 1
       }
     }
     n
+  }
+  let scope_chips : Array[Html] = [
+    chip(
+      "全部词条 (\{model.data.words.length()})",
+      effective_scope == "all",
+      emit(QuizScope("all")),
+    ),
+  ]
+  for book in model.data.books {
+    let label = "\{book.name} (\{book.word_ids.length()})"
+    scope_chips.push(
+      chip(label, effective_scope == book.id, emit(QuizScope(book.id))),
+    )
+  }
+  let count_chips : Array[Html] = []
+  for n in [5, 10, 20] {
+    count_chips.push(
+      chip("\{n} 题", model.quiz_count == n, emit(QuizCount(n))),
+    )
   }
   let children : Array[Html] = []
   if questions.is_empty() {
@@ -19,11 +49,21 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
         section_head("单词自测", []),
         @html.p(
           class="muted",
-          "从词库全部单词中随机抽取至多 10 道四选一题，混合「看英文选中文」与「看中文选英文」，答完自动计分并记录到学习统计。",
+          "从所选范围随机抽取题目，混合「看英文选中文」与「看中文选英文」，答完自动计分并记录到学习统计。",
         ),
+        @html.div(class="quiz-config", [
+          @html.div(class="config-row", [
+            @html.div(class="field-label", "出题范围"),
+            @html.div(class="row wrap", scope_chips),
+          ]),
+          @html.div(class="config-row", [
+            @html.div(class="field-label", "题目数量"),
+            @html.div(class="row wrap", count_chips),
+          ]),
+        ]),
         if eligible < 4 {
           error_line(
-            "当前只有 \{eligible} 个带释义的单词，至少需要 4 个才能生成选项。请先到「词库」导入带释义的单词。",
+            "当前范围只有 \{eligible} 个带释义的单词，至少需要 4 个才能生成选项。请先导入带释义的单词或切换范围。",
           )
         } else {
           @html.nothing
@@ -33,7 +73,7 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
             class="btn btn-primary btn-lg",
             disabled=eligible < 4,
             on_click=emit(QuizStart),
-            "开始自测",
+            "开始自测（\{model.quiz_count} 题）",
           ),
         ]),
       ]),

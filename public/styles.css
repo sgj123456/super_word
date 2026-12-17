@@ -1809,3 +1809,15 @@ html[data-theme="dark"] .review-done-mark {
   line-height: 1.55;
   border: 1px dashed rgba(79, 70, 229, 0.35);
 }
+
+.quiz-config {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.config-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

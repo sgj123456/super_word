@@ -71,6 +71,8 @@ struct Model {
   quiz_questions : Array[QuizQuestion]
   quiz_answers : Array[Int32]
   quiz_saved : Bool
+  quiz_scope : String
+  quiz_count : Int32
   // 阅读器
   doc_id : String
   doc_import_title : String
@@ -150,6 +152,8 @@ enum Msg {
   QuizStart
   QuizAnswer(Int32, Int32)
   QuizReset
+  QuizScope(String)
+  QuizCount(Int32)
   // 阅读器
   DocSelect(String)
   DocImportTitle(String)
@@ -252,6 +256,8 @@ fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
     quiz_questions: [],
     quiz_answers: [],
     quiz_saved: false,
+    quiz_scope: "all",
+    quiz_count: 10,
     doc_id: first_doc,
     doc_import_title: "",
     doc_import_text: "",

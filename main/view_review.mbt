@@ -115,6 +115,11 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
             ]),
             @html.div(class="review-word", w.word),
             phonetic_text(w.phonetic),
+            @html.button(
+              class="btn btn-ghost small-btn",
+              on_click=emit(SpeakWord(w.word)),
+              "🔊 播放发音",
+            ),
           ]),
         )
         if model.review_revealed {

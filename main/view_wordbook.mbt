@@ -90,6 +90,12 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
           w.word,
         ),
         phonetic_text(w.phonetic),
+        @html.button(
+          class="icon-btn small",
+          title="播放英文发音",
+          on_click=emit(SpeakWord(w.word)),
+          "🔊",
+        ),
       ]),
     ]
     let action_children : Array[Html] = []

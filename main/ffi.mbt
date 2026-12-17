@@ -116,3 +116,21 @@ extern "js" fn is_text_input_js() -> Bool =
 pub fn is_text_input_focused() -> Bool {
   is_text_input_js()
 }
+
+///|
+extern "js" fn speak_word_js(word : String) -> Unit =
+  #|(word) => {
+  #|  try {
+  #|    if (typeof window === "undefined" || !window.speechSynthesis) return;
+  #|    window.speechSynthesis.cancel();
+  #|    const utter = new SpeechSynthesisUtterance(word);
+  #|    utter.lang = "en-US";
+  #|    utter.rate = 0.92;
+  #|    window.speechSynthesis.speak(utter);
+  #|  } catch (_) {}
+  #|}
+
+///|
+pub fn speak_word(word : String) -> Unit {
+  speak_word_js(word)
+}

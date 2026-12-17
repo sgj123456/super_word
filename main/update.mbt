@@ -1453,6 +1453,10 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
     SettingsModel(s) => ({ ..model, form_model: s, settings_msg: "", }, none)
     SettingsTemperature(s) =>
       ({ ..model, form_temperature: s, settings_msg: "", }, none)
+    SpeakWord(word) => {
+      speak_word(word)
+      (model, none)
+    }
     KeyPressed(key) =>
       if key == "Escape" {
         if model.lookup_word != "" {

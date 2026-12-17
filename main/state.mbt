@@ -193,6 +193,7 @@ enum Msg {
   SettingsSavePlan
   SetTheme(String)
   KeyPressed(String)
+  SpeakWord(String)
 }
 
 ///|

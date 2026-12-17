@@ -166,7 +166,20 @@ fn view_lookup_modal(model : Model, emit : Emit[Msg]) -> Html {
   children.push(
     @html.div(class="modal-head", [
       @html.div([@html.div(class="lookup-word", wid), phonetic_text(phonetic)]),
-      @html.button(class="icon-btn", on_click=emit(LookupClose), "✕"),
+      @html.div(class="row", [
+        @html.button(
+          class="icon-btn",
+          title="播放英文发音",
+          on_click=emit(SpeakWord(wid)),
+          "🔊",
+        ),
+        @html.button(
+          class="icon-btn",
+          title="关闭",
+          on_click=emit(LookupClose),
+          "✕",
+        ),
+      ]),
     ]),
   )
   if definition != "" {

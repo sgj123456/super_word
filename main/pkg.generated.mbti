@@ -33,6 +33,8 @@ pub fn prefs_set(String) -> Unit
 
 pub fn read_text_file_async() -> @js_async.Promise[String]
 
+pub fn speak_word(String) -> Unit
+
 // Errors
 
 // Types and methods

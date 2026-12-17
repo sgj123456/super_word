@@ -216,10 +216,35 @@ fn view_settings(model : Model, emit : Emit[Msg]) -> Html {
       "主题偏好保存在浏览器本地，切换后立即生效并在下次打开时保持。",
     ),
   ]
+  let backup_children : Array[Html] = [
+    section_head("数据备份与恢复", []),
+    @html.div(
+      class="muted small-note",
+      "导出会把词库、复习进度、学习日志、文档、短文记录、阅读树、LLM 设置与偏好打包为 JSON 下载到本地；导入备份会覆盖浏览器中的当前数据，请先确认已保留重要内容。",
+    ),
+    @html.div(class="row wrap", [
+      @html.button(
+        class="btn btn-primary",
+        on_click=emit(ExportData),
+        "⬇ 导出备份",
+      ),
+      if model.data_loading {
+        @html.button(class="btn btn-ghost", disabled=true, "读取备份中…")
+      } else {
+        @html.button(
+          class="btn btn-ghost",
+          on_click=emit(ImportDataPick),
+          "⬆ 导入备份",
+        )
+      },
+    ]),
+    msg_line(model.data_msg),
+  ]
   @html.div(class="page-stack", [
     @html.div(class="card", status_children),
     @html.div(class="card", plan_children),
     @html.div(class="card", appearance_children),
+    @html.div(class="card", backup_children),
     @html.div(class="card", form_children),
     @html.div(class="card", help_children),
   ])

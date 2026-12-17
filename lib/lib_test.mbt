@@ -24,6 +24,8 @@ using @lib {
   prefs_from_json,
   prefs_to_json,
   default_prefs,
+  make_backup,
+  parse_backup,
   parse_chat_response,
   parse_passage_content,
   parse_questions_content,
@@ -284,4 +286,22 @@ test "goal progress" {
   assert_true(goal_progress_pct(10, 20) == 50)
   assert_true(goal_progress_pct(30, 20) == 100)
   assert_true(goal_progress_pct(5, 0) == 100)
+}
+
+///|
+test "backup roundtrip" {
+  let data = default_state()
+  let prefs = { ..default_prefs(), daily_review_goal: 33, theme: "dark", }
+  let raw = make_backup(data, prefs)
+  let decoded = parse_backup(raw).unwrap()
+  assert_true(decoded.0 == data)
+  assert_true(decoded.1 == prefs)
+  assert_true(parse_backup("not json") is Err(_))
+  assert_true(parse_backup("[1,2,3]") is Err(_))
+  assert_true(parse_backup("{}") is Err(_))
+  // 兼容直接导出的 PersistedState 对象
+  let raw_state = @json.to_json(data).stringify()
+  let decoded2 = parse_backup(raw_state).unwrap()
+  assert_true(decoded2.0 == data)
+  assert_true(decoded2.1 == default_prefs())
 }

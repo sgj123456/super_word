@@ -134,3 +134,32 @@ extern "js" fn speak_word_js(word : String) -> Unit =
 pub fn speak_word(word : String) -> Unit {
   speak_word_js(word)
 }
+
+///|
+extern "js" fn download_text_js(
+  filename : String,
+  content : String,
+  mime : String,
+) -> Unit =
+  #|(filename, content, mime) => {
+  #|  try {
+  #|    const blob = new Blob([content], { type: mime || "application/octet-stream" });
+  #|    const url = URL.createObjectURL(blob);
+  #|    const a = document.createElement("a");
+  #|    a.href = url;
+  #|    a.download = filename;
+  #|    document.body.appendChild(a);
+  #|    a.click();
+  #|    document.body.removeChild(a);
+  #|    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  #|  } catch (_) {}
+  #|}
+
+///|
+pub fn download_text(
+  filename : String,
+  content : String,
+  mime : String,
+) -> Unit {
+  download_text_js(filename, content, mime)
+}

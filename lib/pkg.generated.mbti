@@ -66,6 +66,8 @@ pub fn json_string_field(@json.Json, String) -> String
 
 pub fn last_n_days(String, Int32) -> Array[String]
 
+pub fn make_backup(PersistedState, Prefs) -> String
+
 pub fn make_self_quiz(Array[QuizItem], Int32, Int32) -> Array[QuizQuestion]
 
 pub fn make_word(String, String, String, String, Double) -> Word
@@ -85,6 +87,8 @@ pub fn next_id(PersistedState, String) -> (String, PersistedState)
 pub fn normalize_word(String) -> String
 
 pub fn notebook_id() -> String
+
+pub fn parse_backup(String) -> Result[(PersistedState, Prefs), String]
 
 pub fn parse_chat_response(String) -> Result[String, String]
 
@@ -131,6 +135,13 @@ pub fn upsert_word(PersistedState, Word) -> PersistedState
 // Errors
 
 // Types and methods
+#derive(@json.ToJson)
+pub(all) struct BackupEnvelope {
+  version : Int32
+  data : PersistedState
+  prefs : Prefs
+}
+
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct DictEntry {
   p : String

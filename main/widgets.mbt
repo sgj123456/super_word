@@ -207,3 +207,14 @@ fn render_question_list(
   }
   out
 }
+
+///|
+fn msg_line(txt : String) -> Html {
+  if txt == "" {
+    @html.nothing
+  } else if txt.contains("失败") {
+    error_line(txt)
+  } else {
+    ok_line(txt)
+  }
+}

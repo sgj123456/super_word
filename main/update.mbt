@@ -1453,6 +1453,55 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
     SettingsModel(s) => ({ ..model, form_model: s, settings_msg: "", }, none)
     SettingsTemperature(s) =>
       ({ ..model, form_temperature: s, settings_msg: "", }, none)
+    ExportData => {
+      let backup = @lib.make_backup(model.data, model.prefs)
+      let filename = "super-word-backup-\{current_today()}.json"
+      download_text(filename, backup, "application/json")
+      ({ ..model, data_msg: "已导出备份文件：\{filename}", }, none)
+    }
+    ImportDataPick =>
+      if model.data_loading {
+        (model, none)
+      } else {
+        let cmd = @rabbita.attempt(r => emit(ImportDataDone(r)), async fn() {
+          read_text_file_async().wait()
+        })
+        ({ ..model, data_loading: true, data_msg: "", }, cmd)
+      }
+    ImportDataDone(result) => {
+      let m = { ..model, data_loading: false, }
+      match result {
+        Ok(raw) =>
+          if raw.trim().to_owned() == "" {
+            ({ ..m, data_msg: "未选择备份文件", }, none)
+          } else {
+            match @lib.parse_backup(raw) {
+              Ok((data, prefs)) =>
+                if ask_confirm(
+                    "导入备份将覆盖当前全部数据（词库、复习进度、文档、阅读树与设置），确定继续吗？",
+                  ) {
+                  let data2 = normalize_loaded(data)
+                  apply_theme(prefs.theme)
+                  let fresh = initial_model(data2, prefs)
+                  (
+                    {
+                      ..fresh,
+                      page: Settings,
+                      dict_loaded: model.dict_loaded,
+                      dict_error: model.dict_error,
+                      data_msg: "导入成功：共 \{data2.words.length()} 个词条、\{data2.docs.length()} 个文档、\{data2.nodes.length()} 个阅读树节点。",
+                    },
+                    none,
+                  )
+                } else {
+                  ({ ..m, data_msg: "已取消导入", }, none)
+                }
+              Err(e) => ({ ..m, data_msg: "导入失败：\{e}", }, none)
+            }
+          }
+        Err(e) => ({ ..m, data_msg: "读取备份文件失败：\{e}", }, none)
+      }
+    }
     SpeakWord(word) => {
       speak_word(word)
       (model, none)

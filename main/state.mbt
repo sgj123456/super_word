@@ -107,6 +107,8 @@ struct Model {
   form_daily_goal : String
   form_daily_new : String
   plan_msg : String
+  data_loading : Bool
+  data_msg : String
 }
 
 ///|
@@ -194,6 +196,9 @@ enum Msg {
   SetTheme(String)
   KeyPressed(String)
   SpeakWord(String)
+  ExportData
+  ImportDataPick
+  ImportDataDone(Result[String, Error])
 }
 
 ///|
@@ -278,6 +283,8 @@ fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
     form_daily_goal: prefs.daily_review_goal.to_string(),
     form_daily_new: prefs.daily_new_limit.to_string(),
     plan_msg: "",
+    data_loading: false,
+    data_msg: "",
   }
 }
 

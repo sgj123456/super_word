@@ -153,13 +153,31 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
   match current_doc {
     Some(doc) => {
       let paras = @lib.doc_paragraphs(doc)
+      let saved_ids = @lib.find_notebook(model.data).word_ids
+      let due_ids : Array[String] = []
+      let now_ts = current_now()
+      for w in model.data.words {
+        if w.srs.reps > 0 && w.srs.due <= now_ts {
+          due_ids.push(w.id)
+        }
+      }
       let doc_head : Array[Html] = [
         @html.div([
           @html.h2(class="doc-title", doc.title),
           @html.div(
             class="muted",
-            "共 \{paras.length()} 段 · 点击任意单词即时查词",
+            "共 \{paras.length()} 段 · 点击任意单词即时查词 · 已标出生词本（\{saved_ids.length()} 词）与今日到期词（\{due_ids.length()} 词）",
           ),
+          @html.div(class="legend", [
+            @html.span(class="legend-item", [
+              @html.span(class="legend-dot saved", ""),
+              @html.text("生词本单词"),
+            ]),
+            @html.span(class="legend-item", [
+              @html.span(class="legend-dot due", ""),
+              @html.text("今日到期复习"),
+            ]),
+          ]),
         ]),
         @html.div(class="row wrap", [
           btn(
@@ -213,7 +231,10 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
             @html.span(class="para-index", "¶ \{idx + 1}"),
             @html.div(class="row wrap", para_actions),
           ]),
-          @html.div(class="para-text", tokenized_text(para, emit, [])),
+          @html.div(
+            class="para-text",
+            tokenized_text_marked(para, emit, [], saved_ids, due_ids),
+          ),
         ]
         if tr != "" {
           para_card.push(

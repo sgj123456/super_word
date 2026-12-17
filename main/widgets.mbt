@@ -55,21 +55,43 @@ fn ok_line(txt : String) -> Html {
 }
 
 ///|
-/// 把英文文本拆成可点击单词 + 普通文本（用于段落/短文/树节点）。
-fn tokenized_text(
+/// 把英文文本拆成可点击单词 + 普通文本；可额外标记生词本与到期复习词。
+fn tokenized_text_marked(
   txt : String,
   emit : Emit[Msg],
   highlights : Array[String],
+  saved_ids : Array[String],
+  due_ids : Array[String],
 ) -> Array[Html] {
   let out : Array[Html] = []
   for tok in @lib.tokenize(txt) {
     if tok.is_word {
       let hl = highlights.contains(tok.key)
-      let cls = if hl { "wd wd-hl" } else { "wd" }
+      let saved = saved_ids.contains(tok.key)
+      let due = due_ids.contains(tok.key)
+      let mut cls = "wd"
+      if hl {
+        cls = cls + " wd-hl"
+      }
+      if saved {
+        cls = cls + " wd-saved"
+      }
+      if due {
+        cls = cls + " wd-due"
+      }
+      let title = if saved && due {
+        "生词本 · 今日到期复习（点击查词）"
+      } else if saved {
+        "生词本单词（点击查词）"
+      } else if due {
+        "今日到期复习（点击查词）"
+      } else {
+        "点击查词"
+      }
       out.push(
         @html.button(
           class=cls,
-          title="点击查词",
+          title~,
           on_click=emit(LookupWord(tok.key)),
           tok.text,
         ),
@@ -79,6 +101,15 @@ fn tokenized_text(
     }
   }
   out
+}
+
+///|
+fn tokenized_text(
+  txt : String,
+  emit : Emit[Msg],
+  highlights : Array[String],
+) -> Array[Html] {
+  tokenized_text_marked(txt, emit, highlights, [], [])
 }
 
 ///|

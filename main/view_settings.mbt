@@ -201,9 +201,25 @@ fn view_settings(model : Model, emit : Emit[Msg]) -> Html {
     ]),
     ok_line(model.plan_msg),
   ]
+  let appearance_children : Array[Html] = [
+    section_head("外观主题", []),
+    @html.div(class="row wrap", [
+      chip(
+        "☀️ 浅色",
+        model.prefs.theme != "dark",
+        emit(SetTheme("light")),
+      ),
+      chip("🌙 深色", model.prefs.theme == "dark", emit(SetTheme("dark"))),
+    ]),
+    @html.div(
+      class="muted small-note",
+      "主题偏好保存在浏览器本地，切换后立即生效并在下次打开时保持。",
+    ),
+  ]
   @html.div(class="page-stack", [
     @html.div(class="card", status_children),
     @html.div(class="card", plan_children),
+    @html.div(class="card", appearance_children),
     @html.div(class="card", form_children),
     @html.div(class="card", help_children),
   ])

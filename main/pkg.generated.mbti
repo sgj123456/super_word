@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn apply_theme(String) -> Unit
+
 pub fn ask_confirm(String) -> Bool
 
 pub fn current_now() -> Double

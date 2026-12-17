@@ -1453,6 +1453,11 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
     SettingsModel(s) => ({ ..model, form_model: s, settings_msg: "", }, none)
     SettingsTemperature(s) =>
       ({ ..model, form_temperature: s, settings_msg: "", }, none)
+    SetTheme(theme) => {
+      let t = if theme == "dark" { "dark" } else { "light" }
+      apply_theme(t)
+      ({ ..model, prefs: { ..model.prefs, theme: t, }, }, none)
+    }
     SettingsDailyGoal(s) =>
       ({ ..model, form_daily_goal: s, plan_msg: "", }, none)
     SettingsDailyNew(s) => ({ ..model, form_daily_new: s, plan_msg: "", }, none)

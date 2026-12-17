@@ -191,6 +191,7 @@ enum Msg {
   SettingsDailyGoal(String)
   SettingsDailyNew(String)
   SettingsSavePlan
+  SetTheme(String)
 }
 
 ///|

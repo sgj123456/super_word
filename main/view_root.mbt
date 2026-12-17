@@ -5,6 +5,7 @@ fn app() -> Val[Html] {
     init=emit => {
       let data = load_state()
       let prefs = load_prefs()
+      apply_theme(prefs.theme)
       let m = initial_model(data, prefs)
       let cmd = @http.get("./assets/dict.json").expect_text(
         emit.map(r => DictLoaded(r)),
@@ -86,6 +87,17 @@ fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
         @html.strong("\{today_reviewed} / \{goal}"),
       ]),
       @html.div(class="dict-status", dict_txt),
+      @html.button(
+        class="theme-toggle",
+        on_click=emit(
+          SetTheme(if model.prefs.theme == "dark" { "light" } else { "dark" }),
+        ),
+        if model.prefs.theme == "dark" {
+          "☀️ 切换到浅色"
+        } else {
+          "🌙 切换到深色"
+        },
+      ),
     ]),
   ])
 }

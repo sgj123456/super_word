@@ -91,3 +91,14 @@ pub fn prefs_get() -> String {
 pub fn prefs_set(value : String) -> Unit {
   storage_set(PREFS_KEY, value)
 }
+
+///|
+extern "js" fn set_theme_js(theme : String) -> Unit =
+  #|(theme) => {
+  #|  try { document.documentElement.setAttribute("data-theme", theme) } catch (_) {}
+  #|}
+
+///|
+pub fn apply_theme(theme : String) -> Unit {
+  set_theme_js(theme)
+}

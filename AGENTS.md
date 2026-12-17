@@ -82,4 +82,5 @@ warren build --browser-entry main --public-dir public --dist dist
   - `feat: 新增阅读树分支折叠`
   - `fix: 修复掌握度更新被覆盖的问题`
   - `docs: 更新 README 运行说明`
-- 在默认分支上开发时，如需保留主干整洁，可先创建功能分支再提交；不要执行 `git push` 或强制推送，除非用户明确要求。
+- 本项目为单人开发：**直接在 `main` 分支上开发并提交**，不需要新建功能分支，也不需要提 PR；保持 `main` 为唯一长期开发分支。
+- 除非用户明确要求，不要执行 `git push` 或强制推送。

@@ -599,6 +599,49 @@ p {
   word-break: break-word;
 }
 
+.speak-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 30px -6px;
+  padding: 9px 12px;
+  border: 1px solid var(--warn);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.speak-notice-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.speak-notice-close {
+  flex: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.speak-notice-close:hover {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .speak-notice {
+    margin: 12px 14px -2px;
+  }
+}
+
 .loading-line {
   padding: 8px 11px;
   border: 1px solid var(--jade);

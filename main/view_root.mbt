@@ -275,11 +275,30 @@ fn view_page(model : Model, emit : Emit[Msg]) -> Html {
 }
 
 ///|
+/// 发音失败提示条：仅在 speak_msg 非空时渲染，可手动关闭。
+fn view_speak_notice(model : Model, emit : Emit[Msg]) -> Html {
+  if model.speak_msg == "" {
+    @html.nothing
+  } else {
+    @html.div(class="speak-notice", [
+      @html.span(class="speak-notice-text", model.speak_msg),
+      @html.button(
+        class="speak-notice-close",
+        title="关闭提示",
+        on_click=emit(SpeakNoticeClose),
+        "×",
+      ),
+    ])
+  }
+}
+
+///|
 fn view_root(model : Model, emit : Emit[Msg]) -> Html {
   @html.div(class="shell", [
     view_sidebar(model, emit),
     @html.div(class="main-area", [
       view_topbar(model, emit),
+      view_speak_notice(model, emit),
       @html.main_(class="content", [view_page(model, emit)]),
     ]),
     view_lookup_modal(model, emit),

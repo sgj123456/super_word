@@ -1555,9 +1555,23 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
       }
     }
     SpeakWord(word) => {
-      speak_word(word)
-      (model, none)
+      let cmd = @rabbita.attempt(r => emit(SpeakDone(r)), async fn() {
+        speak_word_async(word).wait()
+      })
+      (model, cmd)
     }
+    SpeakDone(result) =>
+      match result {
+        Ok(message) =>
+          if message == "ok" {
+            ({ ..model, speak_msg: "", }, none)
+          } else {
+            ({ ..model, speak_msg: message, }, none)
+          }
+        Err(e) =>
+          ({ ..model, speak_msg: "发音失败：\{err_text(e)}", }, none)
+      }
+    SpeakNoticeClose => ({ ..model, speak_msg: "", }, none)
     KeyPressed(key) =>
       if key == "Escape" {
         if model.lookup_word != "" {

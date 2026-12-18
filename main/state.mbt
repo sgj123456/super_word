@@ -113,6 +113,8 @@ struct Model {
   plan_msg : String
   data_loading : Bool
   data_msg : String
+  // 发音提示（失败时给出原因，成功时为 ok）
+  speak_msg : String
 }
 
 ///|
@@ -204,6 +206,8 @@ enum Msg {
   SetTheme(String)
   KeyPressed(String)
   SpeakWord(String)
+  SpeakDone(Result[String, Error])
+  SpeakNoticeClose
   ExportData
   ImportDataPick
   ImportDataDone(Result[String, Error])
@@ -298,6 +302,7 @@ fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
     plan_msg: "",
     data_loading: false,
     data_msg: "",
+    speak_msg: "",
   }
 }
 

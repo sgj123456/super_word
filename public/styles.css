@@ -602,28 +602,6 @@ p {
   padding: 18px 20px 20px;
 }
 
-/* 无边界段落：用于把页面上彼此并列的阅读型区块分开，不额外加框。 */
-.section-flat {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* 次面：一次性表单、只读配置、说明教程。默认折叠。 */
-.inset {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.inset.flat {
-  padding: 12px 14px;
-}
-
 .card-head {
   display: flex;
   align-items: center;
@@ -673,7 +651,8 @@ p {
 }
 
 .disclosure.is-open {
-  background: var(--panel-2);
+  /* 展开时底色回到卡片面，让「打开」这件事看得出来 */
+  background: var(--panel);
 }
 
 .disclosure-toggle {
@@ -1210,7 +1189,7 @@ p {
 }
 
 .field-label {
-  font-size: 12px;
+  font-size: var(--fs-section);
   font-weight: 600;
   color: var(--ink-soft);
 }

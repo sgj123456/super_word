@@ -191,7 +191,9 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
         ]),
       ]
       page_children.push(
-        @html.div(class="card", [@html.div(class="doc-head", doc_head)]),
+        @html.div(class="card is-primary", [
+          @html.div(class="doc-head", doc_head),
+        ]),
       )
       if model.doc_translate_error != "" {
         page_children.push(error_line(model.doc_translate_error))

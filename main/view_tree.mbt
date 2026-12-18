@@ -146,7 +146,7 @@ fn view_tree(model : Model, emit : Emit[Msg]) -> Html {
     head_children.push(@html.div(class="row wrap", root_chips))
   }
   let page_children : Array[Html] = [
-    @html.div(class="card", head_children),
+    @html.div(class="card is-primary", head_children),
     error_line(model.tree_error),
   ]
   match current_root {

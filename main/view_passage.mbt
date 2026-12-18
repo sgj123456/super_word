@@ -91,7 +91,9 @@ fn view_passage(model : Model, emit : Emit[Msg]) -> Html {
   }
   form_children.push(error_line(model.passage_error))
 
-  let page_children : Array[Html] = [@html.div(class="card", form_children)]
+  let page_children : Array[Html] = [
+    @html.div(class="card is-primary", form_children),
+  ]
   match model.passage_result {
     Some(draft) => {
       let result_children : Array[Html] = [

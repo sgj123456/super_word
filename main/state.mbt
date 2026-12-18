@@ -316,6 +316,23 @@ fn page_title(page : Page) -> String {
 }
 
 ///|
+fn page_subtitle(page : Page) -> String {
+  match page {
+    Wordbooks =>
+      "管理词库与生词本，导入、整理并标记掌握程度。"
+    Review =>
+      "按间隔重复算法复习到期单词，留住每一次记忆。"
+    Quiz => "从词库中随机抽题，检验这一阶段的记忆效果。"
+    Reader => "导入英文文档，点词即查，按段翻译。"
+    Passage =>
+      "选定目标单词，让 LLM 生成自然融入这些词的英文短文。"
+    Tree => "从单词或段落出发，逐层衍生阅读分支。"
+    Stats => "查看学习进度、复习活动与测试记录。"
+    Settings => "配置 LLM 接口、学习计划与界面主题。"
+  }
+}
+
+///|
 fn mastery_class(mastery : Int32) -> String {
   @lib.mastery_class(mastery)
 }

@@ -204,12 +204,8 @@ fn view_settings(model : Model, emit : Emit[Msg]) -> Html {
   let appearance_children : Array[Html] = [
     section_head("外观主题", []),
     @html.div(class="row wrap", [
-      chip(
-        "☀️ 浅色",
-        model.prefs.theme != "dark",
-        emit(SetTheme("light")),
-      ),
-      chip("🌙 深色", model.prefs.theme == "dark", emit(SetTheme("dark"))),
+      chip("浅色", model.prefs.theme != "dark", emit(SetTheme("light"))),
+      chip("深色", model.prefs.theme == "dark", emit(SetTheme("dark"))),
     ]),
     @html.div(
       class="muted small-note",
@@ -226,7 +222,7 @@ fn view_settings(model : Model, emit : Emit[Msg]) -> Html {
       @html.button(
         class="btn btn-primary",
         on_click=emit(ExportData),
-        "⬇ 导出备份",
+        "导出备份",
       ),
       if model.data_loading {
         @html.button(class="btn btn-ghost", disabled=true, "读取备份中…")
@@ -234,7 +230,7 @@ fn view_settings(model : Model, emit : Emit[Msg]) -> Html {
         @html.button(
           class="btn btn-ghost",
           on_click=emit(ImportDataPick),
-          "⬆ 导入备份",
+          "导入备份",
         )
       },
     ]),

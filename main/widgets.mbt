@@ -80,7 +80,7 @@ fn tokenized_text_marked(
         cls = cls + " wd-due"
       }
       let title = if saved && due {
-        "生词本 · 今日到期复习（点击查词）"
+        "生词本，且今日到期（点击查词）"
       } else if saved {
         "生词本单词（点击查词）"
       } else if due {
@@ -162,8 +162,8 @@ fn quiz_score(questions : Array[QuizQuestion], answers : Array[Int32]) -> Int32 
 ///|
 fn direction_label(direction : String) -> String {
   match direction {
-    "en2zh" => "英 → 中"
-    "zh2en" => "中 → 英"
+    "en2zh" => "英译中"
+    "zh2en" => "中译英"
     "reading" => "阅读理解"
     _ => direction
   }
@@ -189,9 +189,9 @@ fn render_question_list(
       head.push(
         badge(
           if correct {
-            "✓ 回答正确"
+            "回答正确"
           } else {
-            "✗ 回答错误"
+            "回答错误"
           },
           if correct {
             "badge-ok"

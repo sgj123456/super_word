@@ -26,14 +26,14 @@ fn subscriptions(_model : Model, emit : Emit[Msg]) -> @sub.Sub {
 ///|
 fn nav_items() -> Array[(Page, String, String)] {
   [
-    (Wordbooks, "📚", "词库与生词本"),
-    (Review, "🔁", "间隔重复复习"),
-    (Quiz, "✏️", "自测练习"),
-    (Reader, "📖", "英文阅读解析"),
-    (Passage, "✨", "选词生成短文"),
-    (Tree, "🌳", "无限阅读树"),
-    (Stats, "📊", "学习数据统计"),
-    (Settings, "⚙️", "LLM 与设置"),
+    (Wordbooks, "词", "词库与生词本"),
+    (Review, "复", "间隔重复复习"),
+    (Quiz, "测", "自测练习"),
+    (Reader, "读", "英文阅读解析"),
+    (Passage, "文", "选词生成短文"),
+    (Tree, "树", "无限阅读树"),
+    (Stats, "统", "学习数据统计"),
+    (Settings, "设", "LLM 与设置"),
   ]
 }
 
@@ -75,7 +75,7 @@ fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
       @html.div(class="brand-mark", "超"),
       @html.div(class="brand-text", [
         @html.div(class="brand-name", "超级单词"),
-        @html.div(class="brand-sub", "SUPER WORD"),
+        @html.div(class="brand-sub", "词汇与精读笔记"),
       ]),
     ]),
     @html.nav(class="nav", items),
@@ -99,9 +99,9 @@ fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
           SetTheme(if model.prefs.theme == "dark" { "light" } else { "dark" }),
         ),
         if model.prefs.theme == "dark" {
-          "☀️ 切换到浅色"
+          "切换到浅色"
         } else {
-          "🌙 切换到深色"
+          "切换到深色"
         },
       ),
     ]),
@@ -113,11 +113,13 @@ fn view_topbar(model : Model, emit : Emit[Msg]) -> Html {
   @html.header(class="topbar", [
     @html.div(class="page-heading", [
       @html.h1(class="page-title", page_title(model.page)),
+      @html.p(class="page-desc", page_subtitle(model.page)),
     ]),
     @html.form(
       class="lookup-form",
       on_submit=emit(LookupWord(model.lookup_query)),
       [
+        @html.span(class="lookup-mark", ""),
         @html.input(
           class="lookup-input",
           value=model.lookup_query,
@@ -171,13 +173,13 @@ fn view_lookup_modal(model : Model, emit : Emit[Msg]) -> Html {
           class="icon-btn",
           title="播放英文发音",
           on_click=emit(SpeakWord(wid)),
-          "🔊",
+          "音",
         ),
         @html.button(
           class="icon-btn",
           title="关闭",
           on_click=emit(LookupClose),
-          "✕",
+          "×",
         ),
       ]),
     ]),
@@ -223,12 +225,10 @@ fn view_lookup_modal(model : Model, emit : Emit[Msg]) -> Html {
     actions.push(badge("已在生词本", "badge-ok"))
   } else {
     actions.push(
-      btn("＋ 加入生词本", emit(LookupAddToNotebook), "btn-primary"),
+      btn("加入生词本", emit(LookupAddToNotebook), "btn-primary"),
     )
   }
-  actions.push(
-    btn("🌳 加入阅读树", emit(TreeAddWordRoot(wid)), "btn-ghost"),
-  )
+  actions.push(btn("加入阅读树", emit(TreeAddWordRoot(wid)), "btn-ghost"))
   children.push(@html.div(class="row wrap", actions))
   children.push(ok_line(model.lookup_msg))
   // LLM 解释
@@ -236,7 +236,7 @@ fn view_lookup_modal(model : Model, emit : Emit[Msg]) -> Html {
   let explain_label = if model.explain_loading && model.explain_word == wid {
     "LLM 查询中…"
   } else {
-    "🤖 用 LLM 查询释义"
+    "使用 LLM 查询释义"
   }
   explain_children.push(
     @html.button(

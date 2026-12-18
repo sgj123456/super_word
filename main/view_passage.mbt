@@ -38,7 +38,7 @@ fn view_passage(model : Model, emit : Emit[Msg]) -> Html {
     @html.button(
       class="btn btn-primary",
       on_click=emit(PassageGenerate),
-      "✨ 生成英文短文",
+      "生成英文短文",
     )
   }
   let form_children : Array[Html] = [

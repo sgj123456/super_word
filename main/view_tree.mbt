@@ -35,7 +35,7 @@ fn view_tree_node(model : Model, emit : Emit[Msg], node : TreeNode) -> Html {
         class="btn btn-primary small-btn",
         disabled=busy,
         on_click=emit(TreeExpand(node.id)),
-        "🌱 衍生分支",
+        "衍生分支",
       ),
     )
   }
@@ -133,7 +133,7 @@ fn view_tree(model : Model, emit : Emit[Msg]) -> Html {
         @html.button(
           class="btn btn-ghost",
           on_click=emit(ExportTreeMarkdown),
-          "⬇ 导出 Markdown",
+          "导出 Markdown",
         )
       },
     ]),

@@ -645,7 +645,7 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
             item.word,
             phon,
             def,
-            "导入 · \{book_name}",
+            "导入（\{book_name}）",
             now,
           )
           let (d2, is_new) = @lib.add_word_to_book(data, book_id, w)
@@ -1053,10 +1053,10 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
           let mut label = ""
           if para_idx >= 0 && para_idx < paras.length() {
             text = paras[para_idx]
-            label = "\{doc.title} · 第 \{para_idx + 1} 段"
+            label = "\{doc.title}（第 \{para_idx + 1} 段）"
           } else {
             text = paras.join("\n\n")
-            label = "\{doc.title} · 全文"
+            label = "\{doc.title}（全文）"
           }
           if text.trim().to_owned() == "" {
             ({ ..model, rq_error: "没有可用的文本", }, none)

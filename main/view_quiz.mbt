@@ -89,7 +89,7 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
           @html.div(class="result-score", "\{score} / \{total}"),
           @html.div(
             class="result-sub",
-            "正确率 \{pct}% · 已保存到学习统计",
+            "正确率 \{pct}%，已保存到学习统计",
           ),
           @html.div(class="row wrap", [
             btn("再来一组", emit(QuizStart), "btn-primary"),

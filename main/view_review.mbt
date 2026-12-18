@@ -118,7 +118,7 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
             @html.button(
               class="btn btn-ghost small-btn",
               on_click=emit(SpeakWord(w.word)),
-              "🔊 播放发音",
+              "播放发音",
             ),
           ]),
         )
@@ -203,7 +203,7 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
     ),
     @html.div(
       class="shortcut-hint",
-      "⌨️ 快捷键：空格 / 回车 显示答案（或开始/重开一轮），数字 1-4 评分（忘记 / 困难 / 良好 / 简单），Esc 关闭查词弹层。",
+      "快捷键：空格或回车显示答案（或开始一轮），数字 1–4 评分（忘记 / 困难 / 良好 / 简单），Esc 关闭查词弹层。",
     ),
   ]
   for item in body {

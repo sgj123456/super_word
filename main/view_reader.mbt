@@ -23,7 +23,7 @@ fn view_rq_panel(model : Model, emit : Emit[Msg]) -> Html {
       if model.rq_source_label == "" {
         "阅读理解题"
       } else {
-        "阅读理解题 · \{model.rq_source_label}"
+        "阅读理解题：\{model.rq_source_label}"
       },
       head_extra,
     ),
@@ -51,7 +51,7 @@ fn view_rq_panel(model : Model, emit : Emit[Msg]) -> Html {
           @html.div(class="result-score", "\{score} / \{qs.length()}"),
           @html.div(
             class="result-sub",
-            "正确率 \{pct}% · 已记录到学习统计",
+            "正确率 \{pct}%，已记录到学习统计",
           ),
         ]),
       )
@@ -81,7 +81,7 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
           class="icon-btn small",
           title="删除文档",
           on_click=emit(DocDelete(d.id)),
-          "✕",
+          "×",
         ),
       ]),
     )
@@ -94,7 +94,7 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
         @html.button(
           class="btn btn-ghost",
           on_click=emit(DocImportPickFile),
-          "📄 选择 .txt / .md",
+          "选择 .txt / .md",
         )
       },
     ]),
@@ -166,7 +166,7 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
           @html.h2(class="doc-title", doc.title),
           @html.div(
             class="muted",
-            "共 \{paras.length()} 段 · 点击任意单词即时查词 · 已标出生词本（\{saved_ids.length()} 词）与今日到期词（\{due_ids.length()} 词）",
+            "共 \{paras.length()} 段，点击任意单词即时查词；已标出生词本（\{saved_ids.length()} 词）与今日到期词（\{due_ids.length()} 词）",
           ),
           @html.div(class="legend", [
             @html.span(class="legend-item", [

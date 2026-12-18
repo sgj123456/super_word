@@ -17,7 +17,7 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
             class="icon-btn small",
             title="删除词库",
             on_click=emit(BookDelete(b.id)),
-            "✕",
+            "×",
           )
         } else {
           @html.nothing
@@ -108,7 +108,7 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
     let due_txt = if w.srs.reps == 0 {
       "新词"
     } else {
-      "已复习 \{w.srs.reps} 次 · 间隔 \{w.srs.interval} 天"
+      "已复习 \{w.srs.reps} 次，间隔 \{w.srs.interval} 天"
     }
     let editing = model.edit_word_id == w.id
     let main_children : Array[Html] = [
@@ -123,7 +123,7 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
           class="icon-btn small",
           title="播放英文发音",
           on_click=emit(SpeakWord(w.word)),
-          "🔊",
+          "音",
         ),
       ]),
     ]
@@ -184,7 +184,7 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
           class="icon-btn small",
           title="编辑释义",
           on_click=emit(WordEditStart(w.id)),
-          "✎",
+          "改",
         ),
       )
       action_children.push(
@@ -192,7 +192,7 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
           class="icon-btn small",
           title="从当前词库移除",
           on_click=emit(WordDelete(w.id)),
-          "✕",
+          "×",
         ),
       )
     }
@@ -223,17 +223,17 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
             class="btn btn-ghost small-btn",
             disabled=current_page <= 0,
             on_click=emit(WordPage(current_page - 1)),
-            "‹ 上一页",
+            "上一页",
           ),
           @html.span(
             class="muted small-note",
-            "第 \{current_page + 1} / \{total_pages} 页 · 共 \{filtered.length()} 个结果",
+            "第 \{current_page + 1} / \{total_pages} 页，共 \{filtered.length()} 个结果",
           ),
           @html.button(
             class="btn btn-ghost small-btn",
             disabled=current_page >= total_pages - 1,
             on_click=emit(WordPage(current_page + 1)),
-            "下一页 ›",
+            "下一页",
           ),
         ]),
       )
@@ -261,14 +261,14 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
     ]),
     // 导入
     @html.div(class="card", [
-      section_head("导入词表 → \{book_name}", [
+      section_head("导入词表到「\{book_name}」", [
         if model.file_loading {
           @html.span(class="muted", "读取文件中…")
         } else {
           @html.button(
             class="btn btn-ghost",
             on_click=emit(ImportPickFile),
-            "📄 选择文件",
+            "选择文件",
           )
         },
       ]),
@@ -300,7 +300,7 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
     ]),
     // 词条列表
     @html.div(class="card", [
-      section_head("词条列表 · \{book_name}", [
+      section_head("词条列表（\{book_name}）", [
         @html.input(
           class="text-input search-input",
           value=model.word_search,

@@ -115,6 +115,11 @@ struct Model {
   data_msg : String
   // 发音提示（失败时给出原因，成功时为 ok）
   speak_msg : String
+  // 折叠面板展开状态（一次性表单 / 只读配置默认收起）
+  panel_import : Bool
+  panel_doc_import : Bool
+  panel_llm : Bool
+  panel_help : Bool
 }
 
 ///|
@@ -208,6 +213,11 @@ enum Msg {
   SpeakWord(String)
   SpeakDone(Result[String, Error])
   SpeakNoticeClose
+  // 折叠面板开关
+  ToggleImportPanel
+  ToggleDocImportPanel
+  ToggleLlmPanel
+  ToggleHelpPanel
   ExportData
   ImportDataPick
   ImportDataDone(Result[String, Error])
@@ -303,6 +313,10 @@ fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
     data_loading: false,
     data_msg: "",
     speak_msg: "",
+    panel_import: false,
+    panel_doc_import: false,
+    panel_llm: false,
+    panel_help: false,
   }
 }
 

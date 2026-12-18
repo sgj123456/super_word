@@ -17,27 +17,13 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
   }
   let goal = model.prefs.daily_review_goal
   let goal_pct = @lib.goal_progress_pct(today_reviewed, goal)
-  let stat_cards = @html.div(class="stat-grid", [
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{due}"),
-      @html.div(class="stat-label", "当前到期复习"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{new_n}"),
-      @html.div(class="stat-label", "待学新词"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{today_reviewed}"),
-      @html.div(class="stat-label", "今日已复习"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{today_accuracy}%"),
-      @html.div(class="stat-label", "今日正确率"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{goal_pct}%"),
-      @html.div(class="stat-label", "今日目标 \{today_reviewed}/\{goal}"),
-    ]),
+  // 账册带：一行数字代替五张独立统计卡
+  let stat_cards = stat_strip([
+    stat_cell("\{due}", "当前到期复习"),
+    stat_cell("\{new_n}", "待学新词"),
+    stat_cell("\{today_reviewed}", "今日已复习"),
+    stat_cell("\{today_accuracy}%", "今日正确率"),
+    stat_cell("\{goal_pct}%", "今日目标 \{today_reviewed}/\{goal}"),
   ])
   let body : Array[Html] = []
   let total_in_queue = model.review_queue.length()
@@ -197,13 +183,10 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
         @html.nothing
       },
     ]),
+    // 说明与快捷键并成一行，只留操作必需的信息
     @html.div(
-      class="muted small-note",
-      "评分会更新该词的下次到期时间：忘记会重置进度并记为错误，其余记为记住。复习时会自动记录到学习统计。",
-    ),
-    @html.div(
-      class="shortcut-hint",
-      "快捷键：空格或回车显示答案（或开始一轮），数字 1–4 评分（忘记 / 困难 / 良好 / 简单），Esc 关闭查词弹层。",
+      class="muted small-note review-hint",
+      "评分会更新下次到期时间；空格或回车显示答案，数字 1–4 评分（忘记 / 困难 / 良好 / 简单）。",
     ),
   ]
   for item in body {
@@ -211,6 +194,6 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
   }
   @html.div(class="page-stack", [
     stat_cards,
-    @html.div(class="card", review_card),
+    @html.div(class="card is-primary", review_card),
   ])
 }

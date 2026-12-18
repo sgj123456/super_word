@@ -45,11 +45,11 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
   let children : Array[Html] = []
   if questions.is_empty() {
     children.push(
-      @html.div(class="card", [
+      @html.div(class="card is-primary", [
         section_head("单词自测", []),
         @html.p(
-          class="muted",
-          "从所选范围随机抽取题目，混合「看英文选中文」与「看中文选英文」，答完自动计分并记录到学习统计。",
+          class="muted small-note",
+          "随机抽取题目，混合「英译中」与「中译英」，答完自动计分并记录到学习统计。",
         ),
         @html.div(class="quiz-config", [
           @html.div(class="config-row", [

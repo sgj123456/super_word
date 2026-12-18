@@ -1572,6 +1572,11 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
           ({ ..model, speak_msg: "发音失败：\{err_text(e)}", }, none)
       }
     SpeakNoticeClose => ({ ..model, speak_msg: "", }, none)
+    ToggleImportPanel => ({ ..model, panel_import: !model.panel_import, }, none)
+    ToggleDocImportPanel =>
+      ({ ..model, panel_doc_import: !model.panel_doc_import, }, none)
+    ToggleLlmPanel => ({ ..model, panel_llm: !model.panel_llm, }, none)
+    ToggleHelpPanel => ({ ..model, panel_help: !model.panel_help, }, none)
     KeyPressed(key) =>
       if key == "Escape" {
         if model.lookup_word != "" {

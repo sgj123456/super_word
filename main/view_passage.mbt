@@ -45,7 +45,7 @@ fn view_passage(model : Model, emit : Emit[Msg]) -> Html {
     section_head("选择目标单词", []),
     @html.div(
       class="muted small-note",
-      "输入想要写入短文的单词（用空格、逗号或换行分隔），可选主题与长度。LLM 会生成包含这些单词的英文短文与中文翻译。",
+      "用空格、逗号或换行分隔目标单词，可选主题与长度；生成结果会包含这些单词并附中文翻译。",
     ),
     @html.input(
       class="text-input",
@@ -80,20 +80,7 @@ fn view_passage(model : Model, emit : Emit[Msg]) -> Html {
       ]),
     ]),
   )
-  form_children.push(
-    @html.div(class="row wrap", [
-      gen_btn,
-      if model.passage_result is Some(_) {
-        @html.button(
-          class="btn btn-ghost",
-          on_click=emit(PassageClear),
-          "清空结果",
-        )
-      } else {
-        @html.nothing
-      },
-    ]),
-  )
+  form_children.push(@html.div(class="row wrap", [gen_btn]))
   if model.passage_loading {
     form_children.push(
       @html.div(
@@ -130,7 +117,7 @@ fn view_passage(model : Model, emit : Emit[Msg]) -> Html {
           btn("清空结果", emit(PassageClear), "btn-ghost"),
         ]),
       )
-      page_children.push(@html.div(class="card", result_children))
+      page_children.push(@html.div(class="card is-primary", result_children))
     }
     None => ()
   }

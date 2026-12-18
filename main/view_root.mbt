@@ -24,28 +24,78 @@ fn subscriptions(_model : Model, emit : Emit[Msg]) -> @sub.Sub {
 }
 
 ///|
-fn nav_items() -> Array[(Page, String, String)] {
+/// 导航条目：group 为空表示沿用上一项的分组，避免嵌套数组类型。
+fn nav_entries() -> Array[(String, Page, String, String)] {
   [
-    (Wordbooks, "词", "词库与生词本"),
-    (Review, "复", "间隔重复复习"),
-    (Quiz, "测", "自测练习"),
-    (Reader, "读", "英文阅读解析"),
-    (Passage, "文", "选词生成短文"),
-    (Tree, "树", "无限阅读树"),
-    (Stats, "统", "学习数据统计"),
-    (Settings, "设", "LLM 与设置"),
+    ("今天", Review, "复", "复习"),
+    ("学习", Wordbooks, "词", "词库"),
+    ("", Quiz, "测", "自测"),
+    ("阅读与生成", Reader, "读", "阅读解析"),
+    ("", Passage, "文", "生成短文"),
+    ("", Tree, "树", "阅读树"),
   ]
 }
 
 ///|
+/// 侧边栏底部的两个次要入口，从主导航里降下来。
+fn nav_foot_items() -> Array[(Page, String, String)] {
+  [(Stats, "统", "统计"), (Settings, "设", "设置")]
+}
+
+///|
+fn view_nav_item(
+  page : Page,
+  icon : String,
+  label : String,
+  model : Model,
+  emit : Emit[Msg],
+) -> Html {
+  let active = model.page == page
+  let count_html = if page == Review {
+    let due = @lib.due_review_count(model.data.words, current_now())
+    if due > 0 {
+      @html.span(class="nav-count is-due", "\{due}")
+    } else {
+      @html.nothing
+    }
+  } else if page == Wordbooks {
+    let new_n = @lib.new_word_count(model.data.words)
+    if new_n > 0 {
+      @html.span(class="nav-count", "\{new_n}")
+    } else {
+      @html.nothing
+    }
+  } else {
+    @html.nothing
+  }
+  @html.button(
+    class=if active { "nav-item active" } else { "nav-item" },
+    on_click=emit(Nav(page)),
+    [
+      @html.span(class="nav-icon", icon),
+      @html.span(class="nav-label", label),
+      count_html,
+    ],
+  )
+}
+
+///|
 fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
-  let items : Array[Html] = []
-  for item in nav_items() {
+  let nav_children : Array[Html] = []
+  for entry in nav_entries() {
+    let (group_name, page, icon, label) = entry
+    if group_name != "" {
+      nav_children.push(@html.div(class="nav-group", group_name))
+    }
+    nav_children.push(view_nav_item(page, icon, label, model, emit))
+  }
+  let foot_items : Array[Html] = []
+  for item in nav_foot_items() {
     let (page, icon, label) = item
     let active = model.page == page
-    items.push(
+    foot_items.push(
       @html.button(
-        class=if active { "nav-item active" } else { "nav-item" },
+        class=if active { "foot-link active" } else { "foot-link" },
         on_click=emit(Nav(page)),
         [
           @html.span(class="nav-icon", icon),
@@ -54,21 +104,16 @@ fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
       ),
     )
   }
-  let now = current_now()
-  let due = @lib.due_review_count(model.data.words, now)
-  let new_n = @lib.new_word_count(model.data.words)
+  let goal = model.prefs.daily_review_goal
   let today_log = @lib.find_review_log(model.data.review_logs, current_today())
   let today_reviewed = match today_log {
     Some(l) => l.reviewed
     None => 0
   }
-  let goal = model.prefs.daily_review_goal
-  let dict_txt = if model.dict_loaded {
-    "内置词典已加载（15000 词）"
-  } else if model.dict_error != "" {
-    model.dict_error
+  let goal_pct = if goal > 0 {
+    (today_reviewed * 100 / goal).min(100)
   } else {
-    "词典加载中…"
+    0
   }
   @html.aside(class="sidebar", [
     @html.div(class="brand", [
@@ -78,21 +123,19 @@ fn view_sidebar(model : Model, emit : Emit[Msg]) -> Html {
         @html.div(class="brand-sub", "词汇与精读笔记"),
       ]),
     ]),
-    @html.nav(class="nav", items),
+    @html.nav(class="nav", nav_children),
     @html.div(class="sidebar-foot", [
-      @html.div(class="mini-stat", [
-        @html.span(class="muted", "今日待复习"),
-        @html.strong("\{due}"),
+      // 单条今日进度，替代原来的三行 mini-stat
+      @html.div(class="foot-goal", [
+        @html.div(class="foot-goal-head", [
+          @html.span("今日复习"),
+          @html.strong("\{today_reviewed} / \{goal}"),
+        ]),
+        @html.div(class="foot-goal-track", [
+          @html.div(class="foot-goal-fill", style=["width: \{goal_pct}%"], ""),
+        ]),
       ]),
-      @html.div(class="mini-stat", [
-        @html.span(class="muted", "新词 / 词条"),
-        @html.strong("\{new_n} / \{model.data.words.length()}"),
-      ]),
-      @html.div(class="mini-stat", [
-        @html.span(class="muted", "今日复习 / 目标"),
-        @html.strong("\{today_reviewed} / \{goal}"),
-      ]),
-      @html.div(class="dict-status", dict_txt),
+      @html.div(class="foot-links", foot_items),
       @html.button(
         class="theme-toggle",
         on_click=emit(

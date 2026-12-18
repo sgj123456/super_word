@@ -27,31 +27,13 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
   }
   let goal = model.prefs.daily_review_goal
   let goal_pct = @lib.goal_progress_pct(today_reviewed, goal)
-  let stat_cards = @html.div(class="stat-grid", [
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{total}"),
-      @html.div(class="stat-label", "词条总数"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{c3}"),
-      @html.div(class="stat-label", "已掌握单词"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{streak}"),
-      @html.div(class="stat-label", "连续学习天数"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{overall_acc}%"),
-      @html.div(class="stat-label", "累计复习正确率"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{due}"),
-      @html.div(class="stat-label", "当前到期复习"),
-    ]),
-    @html.div(class="stat-card", [
-      @html.div(class="stat-value", "\{new_n}"),
-      @html.div(class="stat-label", "待学新词"),
-    ]),
+  let stat_cards = stat_strip([
+    stat_cell("\{total}", "词条总数"),
+    stat_cell("\{c3}", "已掌握"),
+    stat_cell("\{streak}", "连续学习天数"),
+    stat_cell("\{overall_acc}%", "累计正确率"),
+    stat_cell("\{due}", "当前到期"),
+    stat_cell("\{new_n}", "待学新词"),
   ])
   // 掌握度分布
   let dist_rows : Array[Html] = []
@@ -201,7 +183,7 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
       @html.div(class="forecast-grid", forecast_cells),
       @html.div(
         class="muted small-note",
-        "统计已学单词（已进入复习循环）的到期时间，不含尚未学习的新词；到期时间基于 SM-2 间隔重复算法。",
+        "只统计已进入复习循环的词，不含尚未学习的新词。",
       ),
     ]),
     @html.div(class="card", [

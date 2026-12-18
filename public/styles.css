@@ -80,6 +80,13 @@
   --shadow-modal: 6px 6px 0 rgba(12, 22, 17, 0.24);
   --radius: 4px;
   --radius-sm: 2px;
+
+  /* 字号梯度：display 用于页面标题与账册数字，label 只用于分组标签与行内元信息 */
+  --fs-display: 25px;
+  --fs-title: 17px;
+  --fs-section: 14.5px;
+  --fs-body: 13.5px;
+  --fs-label: 11.5px;
 }
 
 html[data-theme="dark"] {
@@ -212,15 +219,15 @@ p {
 }
 
 .sidebar {
-  width: 238px;
-  flex: 0 0 238px;
+  width: 232px;
+  flex: 0 0 232px;
   position: sticky;
   top: 0;
   align-self: flex-start;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 22px 14px 16px;
+  padding: 20px 12px 14px;
   background: var(--sidebar-bg);
   color: var(--sidebar-ink);
   border-right: 1px solid var(--line-strong);
@@ -230,18 +237,18 @@ p {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 2px 8px 22px;
+  gap: 11px;
+  padding: 2px 8px 20px;
 }
 
 .brand-mark {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 800;
   line-height: 1;
   color: #fdf3ee;
@@ -252,7 +259,7 @@ p {
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--sidebar-ink);
@@ -261,7 +268,7 @@ p {
 
 .brand-sub {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: var(--fs-label);
   letter-spacing: 0.03em;
   color: var(--sidebar-muted);
 }
@@ -269,8 +276,16 @@ p {
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  flex: 1;
+  gap: 1px;
+}
+
+/* 分组标签：只出现在需要区分「今天做什么」与「平时管理」的地方 */
+.nav-group {
+  padding: 14px 10px 6px;
+  color: var(--sidebar-muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 .nav-item {
@@ -278,14 +293,14 @@ p {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border: none;
   border-left: 3px solid transparent;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: transparent;
   color: var(--sidebar-muted);
   text-align: left;
-  font-size: 13.5px;
+  font-size: 13px;
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
@@ -302,15 +317,15 @@ p {
 }
 
 .nav-icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   border: 1px solid var(--sidebar-line);
   border-radius: var(--radius-sm);
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1;
   color: var(--sidebar-muted);
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
@@ -322,58 +337,124 @@ p {
   color: #fdf3ee;
 }
 
+/* 导航右侧的到期 / 待学计数 */
+.nav-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--sidebar-ink);
+  opacity: 0.8;
+}
+
+.nav-count.is-due {
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  background: var(--seal);
+  color: #fdf3ee;
+  opacity: 1;
+}
+
 .sidebar-foot {
-  margin-top: 18px;
-  padding-top: 12px;
+  margin-top: auto;
+  padding-top: 14px;
   border-top: 1px solid var(--sidebar-line);
-  font-size: 12px;
+  font-size: var(--fs-label);
   color: var(--sidebar-ink);
 }
 
-.mini-stat {
+/* 单条今日进度，替代原来的三行 mini-stat */
+.foot-goal {
+  padding: 0 10px 10px;
+}
+
+.foot-goal-head {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 2px 0;
-}
-
-.mini-stat .muted {
+  margin-bottom: 6px;
   color: var(--sidebar-muted);
 }
 
-.mini-stat strong {
+.foot-goal-head strong {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--sidebar-ink);
 }
 
-.dict-status {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--sidebar-line);
+.foot-goal-track {
+  height: 3px;
+  background: var(--sidebar-line);
+  overflow: hidden;
+}
+
+.foot-goal-fill {
+  height: 100%;
+  background: var(--jade);
+}
+
+/* 底部并排小入口：统计 / 设置 */
+.foot-links {
+  display: flex;
+  gap: 2px;
+  padding: 4px 4px 0;
+}
+
+.foot-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--sidebar-muted);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 12px;
+  text-align: left;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.foot-link:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-ink);
+}
+
+.foot-link.active {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-ink);
+  font-weight: 600;
+}
+
+.foot-link .nav-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 10.5px;
+}
+
+.foot-link.active .nav-icon {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #fdf3ee;
 }
 
 .theme-toggle {
-  margin-top: 10px;
-  width: 100%;
-  padding: 7px 10px;
-  border: 1px solid var(--sidebar-line);
+  margin: 8px 4px 0;
+  width: calc(100% - 8px);
+  padding: 6px 8px;
+  border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--sidebar-ink);
-  font-size: 12px;
-  font-weight: 500;
+  color: var(--sidebar-muted);
+  font-size: 11.5px;
   text-align: left;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .theme-toggle:hover {
   background: var(--sidebar-hover);
-  border-color: var(--sidebar-muted);
+  color: var(--sidebar-ink);
 }
 
 .main-area {
@@ -391,7 +472,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 16px 30px;
+  padding: 13px 28px;
   background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
@@ -400,21 +481,21 @@ p {
 .page-heading {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
 .page-title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--fs-display);
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--ink);
-  line-height: 1.3;
+  line-height: 1.28;
 }
 
 .page-desc {
-  font-size: 12.5px;
+  font-size: var(--fs-label);
   color: var(--muted);
   line-height: 1.5;
 }
@@ -478,15 +559,15 @@ p {
 
 .content {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 22px 30px 64px;
+  padding: 20px 28px 60px;
 }
 
 .page-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   animation: page-enter 170ms ease-out both;
 }
 
@@ -503,14 +584,44 @@ p {
 
 /* ---------- 面板与排版 ---------- */
 
+/* 主卡：纸面。次级卡保留一条细边界作为分组，但没有任何彩色强调；
+ * 主操作卡额外得到一条朱红顶线，成为页面上唯一「有颜色」的框。 */
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 20px 22px;
+  padding: 16px 18px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* 主操作卡：页面上唯一带朱批标记与朱红顶线的卡片。 */
+.card.is-primary {
+  border-top: 2px solid var(--seal);
+  padding: 18px 20px 20px;
+}
+
+/* 无边界段落：用于把页面上彼此并列的阅读型区块分开，不额外加框。 */
+.section-flat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 次面：一次性表单、只读配置、说明教程。默认折叠。 */
+.inset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.inset.flat {
+  padding: 12px 14px;
 }
 
 .card-head {
@@ -519,7 +630,7 @@ p {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 10px;
+  padding-bottom: 9px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -528,14 +639,15 @@ p {
   align-items: center;
   gap: 8px;
   font-family: var(--font-display);
-  font-size: 16.5px;
+  font-size: var(--fs-title);
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--ink);
   line-height: 1.4;
 }
 
-.card-title::before {
+/* 朱批方块只属于主操作卡，作为层级的唯一信号。 */
+.card.is-primary .card-title::before {
   content: "";
   width: 7px;
   height: 7px;
@@ -548,6 +660,142 @@ p {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* 折叠面板：标题行常驻，展开后显示内容。 */
+.disclosure {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.disclosure.is-open {
+  background: var(--panel-2);
+}
+
+.disclosure-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  text-align: left;
+  font-size: var(--fs-body);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.disclosure-toggle:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.disclosure-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.disclosure-meta {
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+.disclosure-mark {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--muted);
+  transition: transform 140ms ease;
+}
+
+.disclosure.is-open .disclosure-mark {
+  transform: rotate(90deg);
+}
+
+.disclosure-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 14px 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+/* 账册带：把并排的统计数字放进一条横带，替代多张独立卡片。 */
+.stat-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--panel);
+  border-top: 2px solid var(--seal);
+}
+
+.stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 13px 16px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+
+.stat-cell:first-child {
+  border-left: none;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value.is-muted {
+  color: var(--muted);
+}
+
+.stat-label {
+  font-size: var(--fs-label);
+  color: var(--muted);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 原生下拉，替代一长排排序 chip。 */
+.select-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.select-label {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+
+.select {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.select:focus {
+  border-color: var(--jade);
+  box-shadow: 0 0 0 2px var(--jade-soft);
 }
 
 .muted {
@@ -663,13 +911,9 @@ p {
   }
 }
 
-.shortcut-hint {
-  padding: 8px 10px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
+/* 复习页的说明行：一句话交代评分规则与快捷键 */
+.review-hint {
+  padding-bottom: 2px;
 }
 
 /* ---------- 按钮与标签 ---------- */
@@ -893,7 +1137,24 @@ p {
 .row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+/* 设置页：计划与外观并排，窄屏自动堆叠 */
+.settings-pair {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+/* 列表工具条：筛选在左、排序在右，一行放得下就把 chip 与下拉并排。 */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .row.wrap {
@@ -958,44 +1219,6 @@ p {
   font-size: 11.5px;
   color: var(--muted);
   line-height: 1.55;
-}
-
-/* ---------- 统计条 ---------- */
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
-  gap: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.stat-card {
-  padding: 16px 18px;
-  border-left: 1px solid var(--line);
-  background: transparent;
-  min-width: 0;
-}
-
-.stat-card:first-child {
-  border-left: none;
-}
-
-.stat-value {
-  font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 800;
-  line-height: 1.15;
-  color: var(--ink);
-}
-
-.stat-label {
-  margin-top: 4px;
-  font-size: 11.5px;
-  color: var(--muted);
-  line-height: 1.45;
 }
 
 /* ---------- 词库 ---------- */
@@ -1701,13 +1924,14 @@ p {
   box-shadow: none;
 }
 
-.legend {
+/* 文档头的一行元信息：段数 + 两个图例，横向排开不另起区块 */
+.doc-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 4px;
-  font-size: 11.5px;
+  margin-top: 3px;
+  font-size: var(--fs-label);
   color: var(--muted);
 }
 
@@ -2167,7 +2391,6 @@ p {
   }
 
   .brand-text,
-  .sidebar-foot,
   .nav-label {
     display: none;
   }
@@ -2176,6 +2399,40 @@ p {
     flex-direction: row;
     gap: 2px;
     flex: 1;
+    overflow-x: auto;
+  }
+
+  /* 横向导航条里分组标签失去意义（无法分组），隐藏 */
+  .nav-group {
+    display: none;
+  }
+
+  .nav-count {
+    display: none;
+  }
+
+  /* 手机上保留统计/设置入口，只隐藏今日进度与主题按钮 */
+  .sidebar-foot {
+    margin-top: 0;
+    padding: 0;
+    border-top: none;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .foot-goal,
+  .theme-toggle {
+    display: none;
+  }
+
+  .foot-links {
+    padding: 0;
+  }
+
+  .foot-link .nav-label {
+    display: none;
   }
 
   .nav-item {
@@ -2233,21 +2490,28 @@ p {
     grid-template-columns: 1fr;
   }
 
-  .stat-grid {
+  .settings-pair {
+    grid-template-columns: 1fr;
+  }
+
+  /* 账册带在窄屏折成两列，分隔线跟着转成上边线 */
+  .stat-strip {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .stat-card {
-    border-left: none;
+  .stat-cell {
+    border-left: 1px solid var(--line);
     border-top: 1px solid var(--line);
   }
 
-  .stat-card:nth-child(-n + 2) {
-    border-top: none;
+  .stat-cell:nth-child(odd) {
+    border-left: none;
   }
 
-  .stat-card:nth-child(even) {
-    border-left: 1px solid var(--line);
+  .stat-cell:nth-child(-n + 2) {
+    border-top: none;
   }
 
   .mini-box {
@@ -2317,21 +2581,17 @@ p {
 }
 
 @media (max-width: 520px) {
-  .stat-grid {
+  .stat-strip {
     grid-template-columns: 1fr;
   }
 
-  .stat-card {
+  .stat-cell {
     border-left: none;
     border-top: 1px solid var(--line);
   }
 
-  .stat-card:first-child {
+  .stat-cell:first-child {
     border-top: none;
-  }
-
-  .stat-card:nth-child(even) {
-    border-left: none;
   }
 
   .lookup-word {

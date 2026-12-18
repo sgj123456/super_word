@@ -173,7 +173,7 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
       main_children.push(@html.div(class="word-meta", due_txt))
       action_children.push(
         @html.button(
-          class="chip mastery-chip mastery-\{mastery_class(w.mastery)}",
+          class="chip mastery-chip mastery-\{mastery_slot(w.mastery)}",
           title="点击切换掌握度",
           on_click=emit(WordMastery(w.id, next_m)),
           mastery_label(w.mastery),
@@ -239,6 +239,52 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
       )
     }
   }
+  // 导入区：一次性操作，默认收起，避免常驻的大文本框挤掉词条列表
+  let import_body : Array[Html] = [
+    @html.div(
+      class="muted small-note",
+      "每行一个词，或用逗号分隔：word、word,释义、word,音标,释义。未提供释义时会自动从内置词典补全。",
+    ),
+    @html.div(class="row wrap", [
+      if model.file_loading {
+        @html.span(class="muted", "读取文件中…")
+      } else {
+        @html.button(
+          class="btn btn-ghost",
+          on_click=emit(ImportPickFile),
+          "选择文件",
+        )
+      },
+    ]),
+    @html.textarea(
+      class="textarea",
+      value=model.import_text,
+      rows=5,
+      placeholder="例如：\nabandon\nbenefit,利益; 有益于\ncurious,/ˈkjuəriəs/,好奇的",
+      on_input=emit.map(s => ImportText(s)),
+      "",
+    ),
+    @html.div(class="row wrap", [
+      @html.button(
+        class="btn btn-primary",
+        on_click=emit(ImportSubmit),
+        "导入到「\{book_name}」",
+      ),
+      @html.button(class="btn btn-ghost", on_click=emit(ImportClear), "清空"),
+    ]),
+    ok_line(model.import_msg),
+  ]
+  let import_panel = disclosure(
+    "导入词表",
+    if model.file_loading {
+      "读取文件中…"
+    } else {
+      "粘贴文本或选择文件"
+    },
+    model.panel_import,
+    emit(ToggleImportPanel),
+    import_body,
+  )
   @html.div(class="page-stack", [
     // 词库选择
     @html.div(class="card", [
@@ -254,66 +300,31 @@ fn view_wordbook(model : Model, emit : Emit[Msg]) -> Html {
         ]),
       ]),
       @html.div(class="book-bar", book_chips),
-      @html.div(
-        class="muted small-note",
-        "提示：删除词库不会影响其他词库中仍被引用的单词；「生词本」为内置词库。",
-      ),
     ]),
-    // 导入
-    @html.div(class="card", [
-      section_head("导入词表到「\{book_name}」", [
-        if model.file_loading {
-          @html.span(class="muted", "读取文件中…")
-        } else {
-          @html.button(
-            class="btn btn-ghost",
-            on_click=emit(ImportPickFile),
-            "选择文件",
-          )
-        },
-      ]),
-      @html.div(
-        class="muted small-note",
-        "支持粘贴多行文本，每行一个词；也可用逗号或 Tab 分隔：word、word,释义、word,音标,释义。未提供释义时会自动从内置词典补全。",
-      ),
-      @html.textarea(
-        class="textarea",
-        value=model.import_text,
-        rows=6,
-        placeholder="例如：\nabandon\nbenefit,利益; 有益于\ncurious,/ˈkjuəriəs/,好奇的",
-        on_input=emit.map(s => ImportText(s)),
-        "",
-      ),
-      @html.div(class="row wrap", [
-        @html.button(
-          class="btn btn-primary",
-          on_click=emit(ImportSubmit),
-          "导入到当前词库",
-        ),
-        @html.button(
-          class="btn btn-ghost",
-          on_click=emit(ImportClear),
-          "清空",
-        ),
-      ]),
-      ok_line(model.import_msg),
-    ]),
-    // 词条列表
-    @html.div(class="card", [
-      section_head("词条列表（\{book_name}）", [
+    // 词条列表（本页主任务）
+    primary_card(
+      "词条列表（\{book_name}）",
+      [
         @html.input(
           class="text-input search-input",
           value=model.word_search,
           placeholder="搜索单词或释义…",
           on_input=emit.map(s => WordSearch(s)),
         ),
-      ]),
-      @html.div(class="row wrap", filter_chips),
-      @html.div(class="row wrap", [
-        @html.span(class="muted small-note", "排序："),
-        @html.div(class="row wrap", sort_chips),
-      ]),
-      @html.div(class="list-wrap", list_children),
-    ]),
+      ],
+      [
+        @html.div(class="list-toolbar", [
+          @html.div(class="row wrap", filter_chips),
+          select_field(
+            "排序",
+            model.word_sort,
+            sort_options,
+            emit.map(s => WordSort(s)),
+          ),
+        ]),
+        import_panel,
+        @html.div(class="list-wrap", list_children),
+      ],
+    ),
   ])
 }

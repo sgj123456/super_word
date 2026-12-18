@@ -86,50 +86,56 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
       ]),
     )
   }
-  let import_card = @html.div(class="card", [
-    section_head("导入英文文档", [
-      if model.file_loading {
-        @html.span(class="muted", "读取文件中…")
-      } else {
+  let import_card = disclosure(
+    "导入英文文档",
+    if model.file_loading {
+      "读取文件中…"
+    } else {
+      "粘贴文本或上传 .txt / .md"
+    },
+    model.panel_doc_import,
+    emit(ToggleDocImportPanel),
+    [
+      @html.div(class="row wrap", [
+        if model.file_loading {
+          @html.span(class="muted", "读取文件中…")
+        } else {
+          @html.button(
+            class="btn btn-ghost",
+            on_click=emit(DocImportPickFile),
+            "选择 .txt / .md",
+          )
+        },
+      ]),
+      @html.input(
+        class="text-input",
+        value=model.doc_import_title,
+        placeholder="文档标题（可选）",
+        on_input=emit.map(s => DocImportTitle(s)),
+      ),
+      @html.textarea(
+        class="textarea",
+        value=model.doc_import_text,
+        rows=5,
+        placeholder="空行分隔段落，导入后点任意单词即可查词…",
+        on_input=emit.map(s => DocImportText(s)),
+        "",
+      ),
+      @html.div(class="row wrap", [
+        @html.button(
+          class="btn btn-primary",
+          on_click=emit(DocImportSubmit),
+          "导入为阅读文档",
+        ),
         @html.button(
           class="btn btn-ghost",
-          on_click=emit(DocImportPickFile),
-          "选择 .txt / .md",
-        )
-      },
-    ]),
-    @html.div(
-      class="muted small-note",
-      "粘贴英文文章或电子书章节，空行分隔段落；也可以直接上传 .txt / .md 文件。导入后点击任意单词即可查词、加生词本、生成阅读树分支。",
-    ),
-    @html.input(
-      class="text-input",
-      value=model.doc_import_title,
-      placeholder="文档标题（可选）",
-      on_input=emit.map(s => DocImportTitle(s)),
-    ),
-    @html.textarea(
-      class="textarea",
-      value=model.doc_import_text,
-      rows=5,
-      placeholder="Paste your English text here…",
-      on_input=emit.map(s => DocImportText(s)),
-      "",
-    ),
-    @html.div(class="row wrap", [
-      @html.button(
-        class="btn btn-primary",
-        on_click=emit(DocImportSubmit),
-        "导入为阅读文档",
-      ),
-      @html.button(
-        class="btn btn-ghost",
-        on_click=emit(DocImportText("")),
-        "清空",
-      ),
-    ]),
-    ok_line(model.doc_import_msg),
-  ])
+          on_click=emit(DocImportText("")),
+          "清空",
+        ),
+      ]),
+      ok_line(model.doc_import_msg),
+    ],
+  )
   let page_children : Array[Html] = [
     @html.div(class="card", [
       section_head("文档列表", []),
@@ -164,18 +170,15 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
       let doc_head : Array[Html] = [
         @html.div([
           @html.h2(class="doc-title", doc.title),
-          @html.div(
-            class="muted",
-            "共 \{paras.length()} 段，点击任意单词即时查词；已标出生词本（\{saved_ids.length()} 词）与今日到期词（\{due_ids.length()} 词）",
-          ),
-          @html.div(class="legend", [
+          @html.div(class="doc-meta", [
+            @html.span(class="muted", "共 \{paras.length()} 段"),
             @html.span(class="legend-item", [
               @html.span(class="legend-dot saved", ""),
-              @html.text("生词本单词"),
+              @html.text("生词 \{saved_ids.length()}"),
             ]),
             @html.span(class="legend-item", [
               @html.span(class="legend-dot due", ""),
-              @html.text("今日到期复习"),
+              @html.text("到期 \{due_ids.length()}"),
             ]),
           ]),
         ]),

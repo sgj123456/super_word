@@ -139,7 +139,7 @@ fn view_tree(model : Model, emit : Emit[Msg]) -> Html {
     ]),
     @html.div(
       class="muted small-note",
-      "阅读树把阅读变成可以逐层展开的探索：选中一个单词或段落作为根节点，点击「衍生分支」生成下一层英文段落，并可持续无限延伸。点击树中的英文单词同样可以查词。",
+      "选一个单词或段落作为根节点，点「衍生分支」生成下一层英文段落，可无限延伸；树中的单词同样可点查。",
     ),
   ]
   if !root_chips.is_empty() {

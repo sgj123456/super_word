@@ -468,3 +468,32 @@ test "wrong question indices, retry quiz and wrong words" {
   let words = @lib.wrong_words_from_quiz(qs, [1, 0, 0])
   assert_true(words == ["apple", "banana"])
 }
+
+///|
+test "learning marks and text quiz items connect reading to vocabulary" {
+  let now = 1000000.0
+  let w1 = make_word("apple", "", "苹果", "t", now)
+  let w2 = {
+    ..make_word("banana", "", "香蕉", "t", now),
+    srs: { ease: 2.5, interval: 1, reps: 1, due: now - 100.0, lapses: 0, },
+  }
+  let w3 = make_word("pear", "", "", "t", now)
+  let nb : @lib.WordBook = {
+    id: @lib.notebook_id(),
+    name: "生词本",
+    word_ids: ["apple"],
+    builtin: true,
+  }
+  let data = { ..default_state(), words: [w1, w2, w3], books: [nb], }
+  let (saved, due) = @lib.learning_marks(data, now)
+  assert_true(saved == ["apple"])
+  assert_true(due == ["banana"])
+  let items = @lib.text_quiz_items(
+    data, "Apple and banana, apple again! Unknownword and pear.",
+  )
+  assert_true(items.length() == 2)
+  assert_true(items[0].word == "apple")
+  assert_true(items[0].definition == "苹果")
+  assert_true(items[1].word == "banana")
+  assert_true(items[1].definition == "香蕉")
+}

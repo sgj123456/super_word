@@ -11,7 +11,13 @@ fn children_of(nodes : Array[TreeNode], parent_id : String) -> Array[TreeNode] {
 }
 
 ///|
-fn view_tree_node(model : Model, emit : Emit[Msg], node : TreeNode) -> Html {
+fn view_tree_node(
+  model : Model,
+  emit : Emit[Msg],
+  node : TreeNode,
+  saved_ids : Array[String],
+  due_ids : Array[String],
+) -> Html {
   let kids = children_of(model.data.nodes, node.id)
   let collapsed = model.tree_collapsed.contains(node.id)
   let expanding = model.tree_expanding == node.id
@@ -70,7 +76,10 @@ fn view_tree_node(model : Model, emit : Emit[Msg], node : TreeNode) -> Html {
   ]
   if node.en != "" {
     card_children.push(
-      @html.div(class="tree-text", tokenized_text(node.en, emit, [])),
+      @html.div(
+        class="tree-text",
+        tokenized_text_marked(node.en, emit, [], saved_ids, due_ids),
+      ),
     )
   } else {
     card_children.push(
@@ -92,7 +101,7 @@ fn view_tree_node(model : Model, emit : Emit[Msg], node : TreeNode) -> Html {
   if !collapsed && !kids.is_empty() {
     let sub : Array[Html] = []
     for k in kids {
-      sub.push(view_tree_node(model, emit, k))
+      sub.push(view_tree_node(model, emit, k, saved_ids, due_ids))
     }
     wrapper.push(@html.div(class="tree-children", sub))
   }
@@ -101,6 +110,7 @@ fn view_tree_node(model : Model, emit : Emit[Msg], node : TreeNode) -> Html {
 
 ///|
 fn view_tree(model : Model, emit : Emit[Msg]) -> Html {
+  let (saved_ids, due_ids) = learning_marks(model)
   let roots = children_of(model.data.nodes, "")
   let current_root = {
     let mut found : TreeNode? = None
@@ -139,7 +149,7 @@ fn view_tree(model : Model, emit : Emit[Msg]) -> Html {
     ]),
     @html.div(
       class="muted small-note",
-      "选一个单词或段落作为根节点，点「衍生分支」生成下一层英文段落，可无限延伸；树中的单词同样可点查。",
+      "选一个单词或段落作为根节点，点「衍生分支」生成下一层英文段落，可无限延伸；树中的单词同样可点查，生词本与到期词自动高亮。",
     ),
   ]
   if !root_chips.is_empty() {
@@ -153,7 +163,9 @@ fn view_tree(model : Model, emit : Emit[Msg]) -> Html {
     Some(root) =>
       page_children.push(
         @html.div(class="card tree-card-root", [
-          @html.div(class="tree-wrap", [view_tree_node(model, emit, root)]),
+          @html.div(class="tree-wrap", [
+            view_tree_node(model, emit, root, saved_ids, due_ids),
+          ]),
         ]),
       )
     None =>

@@ -159,14 +159,7 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
   match current_doc {
     Some(doc) => {
       let paras = @lib.doc_paragraphs(doc)
-      let saved_ids = @lib.find_notebook(model.data).word_ids
-      let due_ids : Array[String] = []
-      let now_ts = current_now()
-      for w in model.data.words {
-        if w.srs.reps > 0 && w.srs.due <= now_ts {
-          due_ids.push(w.id)
-        }
-      }
+      let (saved_ids, due_ids) = learning_marks(model)
       let doc_head : Array[Html] = [
         @html.div([
           @html.h2(class="doc-title", doc.title),

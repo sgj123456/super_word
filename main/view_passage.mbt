@@ -1,6 +1,7 @@
 ///|
 /// 选词生成英文短文页面（LLM）。
 fn view_passage(model : Model, emit : Emit[Msg]) -> Html {
+  let (saved_ids, due_ids) = learning_marks(model)
   let target_words = extract_words_input(model.passage_words)
   let targets : Array[String] = []
   for w in target_words {
@@ -101,7 +102,13 @@ fn view_passage(model : Model, emit : Emit[Msg]) -> Html {
         @html.h2(class="passage-title", draft.title),
         @html.div(
           class="passage-text",
-          tokenized_text(draft.passage, emit, targets),
+          tokenized_text_marked(
+            draft.passage,
+            emit,
+            targets,
+            saved_ids,
+            due_ids,
+          ),
         ),
       ]
       if draft.zh != "" {

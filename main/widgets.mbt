@@ -196,12 +196,9 @@ fn tokenized_text_marked(
 }
 
 ///|
-fn tokenized_text(
-  txt : String,
-  emit : Emit[Msg],
-  highlights : Array[String],
-) -> Array[Html] {
-  tokenized_text_marked(txt, emit, highlights, [], [])
+/// 阅读场景统一的词条状态：生词本单词与今日到期复习词。
+fn learning_marks(model : Model) -> (Array[String], Array[String]) {
+  @lib.learning_marks(model.data, current_now())
 }
 
 ///|

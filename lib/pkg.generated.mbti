@@ -34,6 +34,8 @@ pub fn due_at(Double, Int32) -> Double
 
 pub fn due_review_count(Array[Word], Double) -> Int32
 
+pub fn due_word_ids(PersistedState, Double) -> Array[String]
+
 pub fn empty_srs() -> SrsState
 
 pub fn expand_messages(String, String, String) -> Array[(String, String)]
@@ -66,6 +68,8 @@ pub fn json_string_field(@json.Json, String) -> String
 
 pub fn last_n_days(String, Int32) -> Array[String]
 
+pub fn learning_marks(PersistedState, Double) -> (Array[String], Array[String])
+
 pub fn make_backup(PersistedState, Prefs) -> String
 
 pub fn make_retry_quiz(Array[QuizQuestion], Array[Int32], Int32) -> Array[QuizQuestion]
@@ -89,6 +93,8 @@ pub fn next_id(PersistedState, String) -> (String, PersistedState)
 pub fn normalize_word(String) -> String
 
 pub fn notebook_id() -> String
+
+pub fn notebook_word_ids(PersistedState) -> Array[String]
 
 pub fn parse_backup(String) -> Result[(PersistedState, Prefs), String]
 
@@ -127,6 +133,8 @@ pub fn split_paragraphs(String) -> Array[String]
 pub fn srs_review(SrsState, Int32, Double) -> SrsState
 
 pub fn streak_days(Array[ReviewLog], String) -> Int32
+
+pub fn text_quiz_items(PersistedState, String) -> Array[QuizItem]
 
 pub fn tokenize(String) -> Array[Token]
 

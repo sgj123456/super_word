@@ -10,7 +10,7 @@ readme = "README.md"
 
 repository = ""
 
-license = "Apache-2.0"
+license = "MIT"
 
 keywords = [ "moonbit", "rabbita", "vocabulary", "english", "learning" ]
 

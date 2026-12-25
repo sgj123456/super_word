@@ -57,7 +57,7 @@ fn view_review(model : Model, emit : Emit[Msg]) -> Html {
         ),
         @html.div(class="row", [
           btn("再来一轮", emit(ReviewStart), "btn-primary btn-lg"),
-          btn("去学习统计看看", emit(Nav(Stats)), "btn-ghost btn-lg"),
+          btn("去自测巩固", emit(Nav(Quiz)), "btn-ghost btn-lg"),
         ]),
       ]),
     )

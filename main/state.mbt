@@ -77,6 +77,8 @@ struct Model {
   quiz_count : Int32
   quiz_wrong_words : Array[String]
   quiz_msg : String
+  quiz_custom_words : Array[String]
+  quiz_custom_label : String
   // 阅读器
   doc_id : String
   doc_import_title : String
@@ -169,6 +171,11 @@ enum Msg {
   QuizCount(Int32)
   QuizRetry
   QuizWrongToNotebook
+  DocQuizStart
+  LookupToPassage(String)
+  GoReviewNow
+  GoWordbooks
+  GoWordbooksFilter(Int32)
   // 阅读器
   DocSelect(String)
   DocImportTitle(String)
@@ -285,6 +292,8 @@ fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
     quiz_count: 10,
     quiz_wrong_words: [],
     quiz_msg: "",
+    quiz_custom_words: [],
+    quiz_custom_label: "",
     doc_id: first_doc,
     doc_import_title: "",
     doc_import_text: "",
@@ -360,4 +369,31 @@ fn page_subtitle(page : Page) -> String {
 ///|
 fn mastery_label(mastery : Int32) -> String {
   @lib.mastery_label(mastery)
+}
+
+///|
+/// 当前自测范围是否有效：自定义范围需有词表，词库范围需存在。
+fn quiz_scope_valid(model : Model) -> Bool {
+  model.quiz_scope == "all" ||
+  (model.quiz_scope == "custom" && !model.quiz_custom_words.is_empty()) ||
+  @lib.find_book(model.data, model.quiz_scope) is Some(_)
+}
+
+///|
+/// 当前自测范围对应的词条列表（全部词条 / 文档词汇 / 指定词库）。
+fn quiz_scope_words(model : Model) -> Array[Word] {
+  if model.quiz_scope == "all" {
+    model.data.words
+  } else if model.quiz_scope == "custom" {
+    let out : Array[Word] = []
+    for id in model.quiz_custom_words {
+      match @lib.find_word(model.data, id) {
+        Some(w) => out.push(w)
+        None => ()
+      }
+    }
+    out
+  } else {
+    @lib.book_words(model.data, model.quiz_scope)
+  }
 }

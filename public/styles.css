@@ -2559,6 +2559,53 @@ p {
   }
 }
 
+/* 学习联动入口：统计数字与概览项可直接跳转到对应操作 */
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+button.stat-cell-link,
+button.link-tile {
+  appearance: none;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.15s ease;
+}
+
+button.mini-box.link-tile {
+  background: var(--panel-2);
+}
+
+button.dist-row.link-tile {
+  border-left: 0;
+  background: transparent;
+  text-align: left;
+  border-radius: 2px;
+}
+
+button.stat-cell-link:hover,
+button.link-tile:hover {
+  background: var(--jade-soft);
+}
+
+@media (max-width: 520px) {
+  button.stat-cell-link {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+
+  button.stat-cell-link:first-child {
+    border-top: none;
+  }
+}
+
 @media (max-width: 520px) {
   .stat-strip {
     grid-template-columns: 1fr;

@@ -105,6 +105,25 @@ fn stat_cell(value : String, label : String) -> Html {
 }
 
 ///|
+/// 可点击的统计数字：把「看到数据」直接接到「去行动」。
+fn stat_cell_link(value : String, label : String, click : Cmd) -> Html {
+  @html.button(class="stat-cell stat-cell-link", on_click=click, [
+    @html.div(class="stat-value", value),
+    @html.div(class="stat-label", label),
+  ])
+}
+
+///|
+/// 可点击的分布行 / 概览格，与统计数字共用联动反馈样式。
+fn link_button(
+  class_name : String,
+  click : Cmd,
+  children : Array[Html],
+) -> Html {
+  @html.button(class="\{class_name} link-tile", on_click=click, children)
+}
+
+///|
 /// 原生下拉选择器，替代一长排互斥 chip。
 fn select_field(
   label : String,

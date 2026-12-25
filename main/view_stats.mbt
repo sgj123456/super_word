@@ -1,6 +1,6 @@
 ///|
 /// 学习数据统计页面。
-fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
+fn view_stats(model : Model, emit : Emit[Msg]) -> Html {
   let words = model.data.words
   let total = words.length()
   let (c0, c1, c2, c3) = @lib.mastery_counts(words)
@@ -28,12 +28,12 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
   let goal = model.prefs.daily_review_goal
   let goal_pct = @lib.goal_progress_pct(today_reviewed, goal)
   let stat_cards = stat_strip([
-    stat_cell("\{total}", "词条总数"),
-    stat_cell("\{c3}", "已掌握"),
+    stat_cell_link("\{total}", "词条总数", emit(GoWordbooks)),
+    stat_cell_link("\{c3}", "已掌握", emit(GoWordbooksFilter(3))),
     stat_cell("\{streak}", "连续学习天数"),
     stat_cell("\{overall_acc}%", "累计正确率"),
-    stat_cell("\{due}", "当前到期"),
-    stat_cell("\{new_n}", "待学新词"),
+    stat_cell_link("\{due}", "当前到期", emit(GoReviewNow)),
+    stat_cell_link("\{new_n}", "待学新词", emit(GoWordbooks)),
   ])
   // 掌握度分布
   let dist_rows : Array[Html] = []
@@ -46,9 +46,8 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
   for item in levels {
     let (lvl, label, count, cls) = item
     let pct = if total > 0 { count * 100 / total } else { 0 }
-    ignore(lvl)
     dist_rows.push(
-      @html.div(class="dist-row", [
+      link_button("dist-row", emit(GoWordbooksFilter(lvl)), [
         @html.div(class="dist-label", label),
         @html.div(class="dist-track", [
           @html.div(class="dist-fill \{cls}", style=["width: \{pct}%"], ""),
@@ -151,7 +150,11 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
         if goal_pct >= 100 {
           badge("已达标", "badge-ok")
         } else {
-          badge("进行中", "badge-warn")
+          @html.button(
+            class="btn btn-ghost small-btn",
+            on_click=emit(GoReviewNow),
+            "去复习",
+          )
         },
       ]),
       @html.div(class="goal-row", [
@@ -169,9 +172,14 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
         @html.span(class="muted", "累计复习 \{total_reviewed} 次"),
       ]),
       if total_reviewed == 0 {
-        empty_hint(
-          "还没有复习记录。到「间隔重复复习」完成一轮复习后，这里会出现每天的学习曲线。",
-        )
+        @html.div(class="stack-sm", [
+          empty_hint(
+            "还没有复习记录。完成一轮复习后，这里会出现每天的学习曲线。",
+          ),
+          @html.div(class="row", [
+            btn("开始今天的复习", emit(GoReviewNow), "btn-primary"),
+          ]),
+        ])
       } else {
         @html.div(class="bar-chart", bars)
       },
@@ -191,9 +199,14 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
         @html.span(class="muted", "共 \{n_records} 条"),
       ]),
       if record_rows.is_empty() {
-        empty_hint(
-          "还没有自测或阅读理解记录。完成一次自测后会在这里保存成绩。",
-        )
+        @html.div(class="stack-sm", [
+          empty_hint(
+            "还没有自测或阅读理解记录。完成一次自测后会在这里保存成绩。",
+          ),
+          @html.div(class="row", [
+            btn("去自测练习", emit(Nav(Quiz)), "btn-primary"),
+          ]),
+        ])
       } else {
         @html.div(class="record-list", record_rows)
       },
@@ -201,19 +214,19 @@ fn view_stats(model : Model, _emit : Emit[Msg]) -> Html {
     @html.div(class="card", [
       section_head("学习内容概览", []),
       @html.div(class="mini-grid", [
-        @html.div(class="mini-box", [
+        link_button("mini-box", emit(Nav(Reader)), [
           @html.div(class="mini-num", "\{model.data.docs.length()}"),
           @html.div(class="mini-label", "阅读文档"),
         ]),
-        @html.div(class="mini-box", [
+        link_button("mini-box", emit(Nav(Passage)), [
           @html.div(class="mini-num", "\{model.data.passages.length()}"),
           @html.div(class="mini-label", "生成短文"),
         ]),
-        @html.div(class="mini-box", [
+        link_button("mini-box", emit(Nav(Tree)), [
           @html.div(class="mini-num", "\{model.data.nodes.length()}"),
           @html.div(class="mini-label", "阅读树节点"),
         ]),
-        @html.div(class="mini-box", [
+        link_button("mini-box", emit(GoWordbooks), [
           @html.div(class="mini-num", "\{model.data.books.length()}"),
           @html.div(class="mini-label", "词库数量"),
         ]),

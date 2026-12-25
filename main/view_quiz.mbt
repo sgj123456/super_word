@@ -3,16 +3,12 @@
 fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
   let questions = model.quiz_questions
   let answers = model.quiz_answers
-  let effective_scope = if model.quiz_scope == "all" ||
-    @lib.find_book(model.data, model.quiz_scope) is Some(_) {
-    model.quiz_scope
+  let valid_scope = quiz_scope_valid(model)
+  let effective_scope = if valid_scope { model.quiz_scope } else { "all" }
+  let source = if valid_scope {
+    quiz_scope_words(model)
   } else {
-    "all"
-  }
-  let source = if effective_scope == "all" {
     model.data.words
-  } else {
-    @lib.book_words(model.data, effective_scope)
   }
   let eligible = {
     let mut n = 0
@@ -30,6 +26,15 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
       emit(QuizScope("all")),
     ),
   ]
+  if !model.quiz_custom_words.is_empty() {
+    scope_chips.push(
+      chip(
+        "\{model.quiz_custom_label} (\{model.quiz_custom_words.length()} 词)",
+        effective_scope == "custom",
+        emit(QuizScope("custom")),
+      ),
+    )
+  }
   for book in model.data.books {
     let label = "\{book.name} (\{book.word_ids.length()})"
     scope_chips.push(
@@ -41,6 +46,16 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
     count_chips.push(
       chip("\{n} 题", model.quiz_count == n, emit(QuizCount(n))),
     )
+  }
+  let scope_label = if effective_scope == "all" {
+    "全部词条"
+  } else if effective_scope == "custom" {
+    model.quiz_custom_label
+  } else {
+    match @lib.find_book(model.data, effective_scope) {
+      Some(b) => b.name
+      None => "全部词条"
+    }
   }
   let children : Array[Html] = []
   if questions.is_empty() {
@@ -137,7 +152,10 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
       children.push(
         @html.div(class="card", [
           section_head("单词自测", [
-            @html.span(class="muted", "已答 \{answered_n} / \{total}"),
+            @html.span(
+              class="muted",
+              "\{scope_label} · 已答 \{answered_n} / \{total}",
+            ),
             @html.button(
               class="btn btn-ghost",
               on_click=emit(QuizReset),

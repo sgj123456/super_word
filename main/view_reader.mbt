@@ -160,6 +160,7 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
     Some(doc) => {
       let paras = @lib.doc_paragraphs(doc)
       let (saved_ids, due_ids) = learning_marks(model)
+      let doc_quiz_n = @lib.text_quiz_items(model.data, doc.content).length()
       let doc_head : Array[Html] = [
         @html.div([
           @html.h2(class="doc-title", doc.title),
@@ -181,7 +182,21 @@ fn view_reader(model : Model, emit : Emit[Msg]) -> Html {
             emit(DocQuestionsStart(-1)),
             "btn-primary",
           ),
+          @html.button(
+            class="btn btn-ghost",
+            disabled=doc_quiz_n < 4,
+            on_click=emit(DocQuizStart),
+            "用本文词汇自测（\{doc_quiz_n} 词）",
+          ),
         ]),
+        if doc_quiz_n < 4 {
+          @html.div(
+            class="muted small-note",
+            "文中已收录且带释义的词不足 4 个；先把生词加入词库或生词本，即可用本文词汇出题。",
+          )
+        } else {
+          @html.nothing
+        },
       ]
       page_children.push(
         @html.div(class="card is-primary", [

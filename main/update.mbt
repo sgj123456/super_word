@@ -366,6 +366,51 @@ fn lookup_explain_fallback(model : Model, wid : String) -> String {
 fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
   match msg {
     Nav(page) => ({ ..model, page, }, none)
+    // ----- 跨功能联动入口 -----
+    LookupToPassage(word) => {
+      let wid = @lib.normalize_word(word)
+      if wid == "" {
+        (model, none)
+      } else {
+        (
+          {
+            ..model,
+            page: Passage,
+            passage_words: wid,
+            passage_error: "",
+            lookup_word: "",
+            lookup_msg: "",
+          },
+          none,
+        )
+      }
+    }
+    GoReviewNow => {
+      let (m2, cmd) = apply(model, ReviewStart, emit)
+      ({ ..m2, page: Review, }, cmd)
+    }
+    GoWordbooks =>
+      (
+        {
+          ..model,
+          page: Wordbooks,
+          word_filter: -1,
+          word_search: "",
+          word_page: 0,
+        },
+        none,
+      )
+    GoWordbooksFilter(level) =>
+      (
+        {
+          ..model,
+          page: Wordbooks,
+          word_filter: level,
+          word_search: "",
+          word_page: 0,
+        },
+        none,
+      )
     DictLoaded(result) =>
       match result {
         Ok(raw) => {
@@ -814,16 +859,10 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
     QuizScope(scope) => ({ ..model, quiz_scope: scope, }, none)
     QuizCount(n) => ({ ..model, quiz_count: n.clamp(min=1, max=50), }, none)
     QuizStart => {
-      let effective_scope = if model.quiz_scope == "all" ||
-        @lib.find_book(model.data, model.quiz_scope) is Some(_) {
-        model.quiz_scope
+      let source = if quiz_scope_valid(model) {
+        quiz_scope_words(model)
       } else {
-        "all"
-      }
-      let source = if effective_scope == "all" {
         model.data.words
-      } else {
-        @lib.book_words(model.data, effective_scope)
       }
       let items : Array[QuizItem] = []
       for w in source {
@@ -976,6 +1015,45 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
         },
         none,
       )
+    DocQuizStart =>
+      match find_doc(model.data, model.doc_id) {
+        None => (model, none)
+        Some(doc) => {
+          let items = @lib.text_quiz_items(model.data, doc.content)
+          if items.length() < 4 {
+            (model, none)
+          } else {
+            let qs = @lib.make_self_quiz(
+              items,
+              model.quiz_count,
+              current_now().to_int(),
+            )
+            let answers : Array[Int32] = []
+            for _ in 0..<qs.length() {
+              answers.push(-1)
+            }
+            let custom_words : Array[String] = []
+            for it in items {
+              custom_words.push(@lib.normalize_word(it.word))
+            }
+            (
+              {
+                ..model,
+                page: Quiz,
+                quiz_questions: qs,
+                quiz_answers: answers,
+                quiz_saved: false,
+                quiz_wrong_words: [],
+                quiz_msg: "",
+                quiz_scope: "custom",
+                quiz_custom_words: custom_words,
+                quiz_custom_label: "文档：\{doc.title}",
+              },
+              none,
+            )
+          }
+        }
+      }
     // ----- 阅读器 -----
     DocSelect(id) =>
       (

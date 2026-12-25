@@ -272,6 +272,9 @@ fn view_lookup_modal(model : Model, emit : Emit[Msg]) -> Html {
     )
   }
   actions.push(btn("加入阅读树", emit(TreeAddWordRoot(wid)), "btn-ghost"))
+  actions.push(
+    btn("用此词生成短文", emit(LookupToPassage(wid)), "btn-ghost"),
+  )
   children.push(@html.div(class="row wrap", actions))
   children.push(ok_line(model.lookup_msg))
   // LLM 解释

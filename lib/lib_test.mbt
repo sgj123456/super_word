@@ -413,3 +413,58 @@ test "tree markdown export" {
   assert_true(md.contains("> 类型：单词"))
   assert_true(tree_to_markdown([root], "missing") == "")
 }
+
+///|
+test "parse_word_list handles quoted CSV and commas in definition" {
+  let items = parse_word_list(
+    "apple,\"a large, round fruit\"\n\"banana\",\"long, curved fruit\"\ncat,/kæt/,猫,动物\ndog\tˈdɔg\tsmall animal\n",
+  )
+  assert_true(items.length() == 4)
+  assert_true(items[0].word == "apple")
+  assert_true(items[0].definition == "a large, round fruit")
+  assert_true(items[1].word == "banana")
+  assert_true(items[1].definition == "long, curved fruit")
+  assert_true(items[2].word == "cat")
+  assert_true(items[2].phonetic == "kæt")
+  assert_true(items[2].definition == "猫, 动物")
+  assert_true(items[3].word == "dog")
+  assert_true(items[3].phonetic == "ˈdɔg")
+  assert_true(items[3].definition == "small animal")
+}
+
+///|
+test "wrong question indices, retry quiz and wrong words" {
+  let qs : Array[@lib.QuizQuestion] = [
+    {
+      prompt: "apple",
+      options: ["苹果", "香蕉", "梨", "桃"],
+      answer: 0,
+      explanation: "",
+      direction: "en2zh",
+    },
+    {
+      prompt: "香蕉",
+      options: ["apple", "banana", "pear", "peach"],
+      answer: 1,
+      explanation: "",
+      direction: "zh2en",
+    },
+    {
+      prompt: "pear",
+      options: ["梨", "苹果", "桃", "香蕉"],
+      answer: 0,
+      explanation: "",
+      direction: "en2zh",
+    },
+  ]
+  let wrong = @lib.wrong_question_indices(qs, [1, 0, 0])
+  assert_true(wrong == [0, 1])
+  let retry = @lib.make_retry_quiz(qs, wrong, 42)
+  assert_true(retry.length() == 2)
+  assert_true(retry[0].prompt == "apple")
+  assert_true(retry[0].options[retry[0].answer] == "苹果")
+  assert_true(retry[1].prompt == "香蕉")
+  assert_true(retry[1].options[retry[1].answer] == "banana")
+  let words = @lib.wrong_words_from_quiz(qs, [1, 0, 0])
+  assert_true(words == ["apple", "banana"])
+}

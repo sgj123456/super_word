@@ -127,3 +127,75 @@ pub fn make_self_quiz(
   }
   questions
 }
+
+///|
+/// 返回答错（含未作答）的题目索引，供错题重练使用。
+pub fn wrong_question_indices(
+  questions : Array[QuizQuestion],
+  answers : Array[Int32],
+) -> Array[Int32] {
+  let out : Array[Int32] = []
+  for i in 0..<questions.length() {
+    let picked = if i < answers.length() { answers[i] } else { -1 }
+    if picked != questions[i].answer {
+      out.push(i)
+    }
+  }
+  out
+}
+
+///|
+/// 由错题构造重练题组：重排每题选项顺序，避免直接记忆选项位置。
+pub fn make_retry_quiz(
+  questions : Array[QuizQuestion],
+  wrong_indices : Array[Int32],
+  seed : Int32,
+) -> Array[QuizQuestion] {
+  let out : Array[QuizQuestion] = []
+  let mut s = seed
+  for idx in wrong_indices {
+    if idx < 0 || idx >= questions.length() {
+      continue
+    }
+    let q = questions[idx]
+    let (order, ns) = shuffle_indices(q.options.length(), s)
+    s = ns
+    let opts : Array[String] = []
+    let mut answer = 0
+    for k in 0..<order.length() {
+      let oi = order[k]
+      if oi == q.answer {
+        answer = k
+      }
+      opts.push(q.options[oi])
+    }
+    out.push({ ..q, options: opts, answer, })
+  }
+  out
+}
+
+///|
+/// 从错题中提取对应单词（英→中取题干，中→英取正确选项），按出现顺序去重。
+pub fn wrong_words_from_quiz(
+  questions : Array[QuizQuestion],
+  answers : Array[Int32],
+) -> Array[String] {
+  let out : Array[String] = []
+  for i in wrong_question_indices(questions, answers) {
+    let q = questions[i]
+    let word = if q.direction == "en2zh" {
+      q.prompt
+    } else if q.direction == "zh2en" &&
+      q.answer >= 0 &&
+      q.answer < q.options.length() {
+      q.options[q.answer]
+    } else {
+      ""
+    }
+    let w = word.trim().to_owned()
+    if w != "" && !out.contains(w) {
+      out.push(w)
+    }
+  }
+  out
+}

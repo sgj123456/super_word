@@ -68,6 +68,8 @@ pub fn last_n_days(String, Int32) -> Array[String]
 
 pub fn make_backup(PersistedState, Prefs) -> String
 
+pub fn make_retry_quiz(Array[QuizQuestion], Array[Int32], Int32) -> Array[QuizQuestion]
+
 pub fn make_self_quiz(Array[QuizItem], Int32, Int32) -> Array[QuizQuestion]
 
 pub fn make_word(String, String, String, String, Double) -> Word
@@ -137,6 +139,10 @@ pub fn upcoming_due_counts(Array[Word], Double, Int32) -> Array[Int32]
 pub fn update_word(PersistedState, Word) -> PersistedState
 
 pub fn upsert_word(PersistedState, Word) -> PersistedState
+
+pub fn wrong_question_indices(Array[QuizQuestion], Array[Int32]) -> Array[Int32]
+
+pub fn wrong_words_from_quiz(Array[QuizQuestion], Array[Int32]) -> Array[String]
 
 // Errors
 

@@ -75,6 +75,8 @@ struct Model {
   quiz_saved : Bool
   quiz_scope : String
   quiz_count : Int32
+  quiz_wrong_words : Array[String]
+  quiz_msg : String
   // 阅读器
   doc_id : String
   doc_import_title : String
@@ -165,6 +167,8 @@ enum Msg {
   QuizReset
   QuizScope(String)
   QuizCount(Int32)
+  QuizRetry
+  QuizWrongToNotebook
   // 阅读器
   DocSelect(String)
   DocImportTitle(String)
@@ -279,6 +283,8 @@ fn initial_model(data : PersistedState, prefs : Prefs) -> Model {
     quiz_saved: false,
     quiz_scope: "all",
     quiz_count: 10,
+    quiz_wrong_words: [],
+    quiz_msg: "",
     doc_id: first_doc,
     doc_import_title: "",
     doc_import_text: "",
@@ -349,11 +355,6 @@ fn page_subtitle(page : Page) -> String {
     Stats => "查看学习进度、复习活动与测试记录。"
     Settings => "配置 LLM 接口、学习计划与界面主题。"
   }
-}
-
-///|
-fn mastery_class(mastery : Int32) -> String {
-  @lib.mastery_class(mastery)
 }
 
 ///|

@@ -7,13 +7,13 @@ const LLM_NOT_CONFIGURED : String = "请先在「设置」页填写 LLM 的 API 
 ///|
 fn save_cmd(data : PersistedState) -> Cmd {
   let text = @json.to_json(data).stringify()
-  @rabbita.effect(async fn() noraise { persistent_set(text) })
+  @rabbita.effect(fn() noraise { persistent_set(text) })
 }
 
 ///|
 fn save_prefs_cmd(prefs : Prefs) -> Cmd {
   let text = @lib.prefs_to_json(prefs)
-  @rabbita.effect(async fn() noraise { prefs_set(text) })
+  @rabbita.effect(fn() noraise { prefs_set(text) })
 }
 
 ///|
@@ -846,6 +846,8 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
           quiz_questions: qs,
           quiz_answers: answers,
           quiz_saved: false,
+          quiz_wrong_words: [],
+          quiz_msg: "",
         },
         none,
       )
@@ -866,6 +868,7 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
         }
         let mut data = model.data
         let mut saved = model.quiz_saved
+        let mut wrong_words = model.quiz_wrong_words
         if all_done && !model.quiz_saved {
           let mut score = 0
           for i in 0..<model.quiz_questions.length() {
@@ -880,13 +883,97 @@ fn apply(model : Model, msg : Msg, emit : Emit[Msg]) -> (Model, Cmd) {
             score,
             model.quiz_questions.length(),
           )
+          wrong_words = @lib.wrong_words_from_quiz(
+            model.quiz_questions,
+            answers,
+          )
           saved = true
         }
-        ({ ..model, quiz_answers: answers, quiz_saved: saved, data, }, none)
+        (
+          {
+            ..model,
+            quiz_answers: answers,
+            quiz_saved: saved,
+            quiz_wrong_words: wrong_words,
+            data,
+          },
+          none,
+        )
       }
+    QuizRetry => {
+      let wrong = @lib.wrong_question_indices(
+        model.quiz_questions,
+        model.quiz_answers,
+      )
+      if wrong.is_empty() {
+        (model, none)
+      } else {
+        let qs = @lib.make_retry_quiz(
+          model.quiz_questions,
+          wrong,
+          current_now().to_int(),
+        )
+        let answers : Array[Int32] = []
+        for _ in 0..<qs.length() {
+          answers.push(-1)
+        }
+        (
+          {
+            ..model,
+            quiz_questions: qs,
+            quiz_answers: answers,
+            quiz_saved: false,
+            quiz_wrong_words: [],
+            quiz_msg: "已生成 \{qs.length()} 道错题重练题。",
+          },
+          none,
+        )
+      }
+    }
+    QuizWrongToNotebook => {
+      let mut data = model.data
+      let mut added = 0
+      for w in model.quiz_wrong_words {
+        let existing = @lib.find_word_by_text(data, w)
+        let entry = match existing {
+          Some(old) => old
+          None =>
+            match dict_lookup(w) {
+              Some(d) => @lib.make_word(w, d.p, d.t, "错题本", current_now())
+              None => @lib.make_word(w, "", "", "错题本", current_now())
+            }
+        }
+        if !in_notebook(data, entry.id) {
+          let (d2, _) = @lib.add_word_to_book(data, @lib.notebook_id(), entry)
+          data = d2
+          if in_notebook(data, entry.id) {
+            added += 1
+          }
+        }
+      }
+      (
+        {
+          ..model,
+          data,
+          quiz_msg: if added > 0 {
+            "已将 \{added} 个错题单词加入生词本。"
+          } else {
+            "错题单词均已在生词本中。"
+          },
+        },
+        none,
+      )
+    }
     QuizReset =>
       (
-        { ..model, quiz_questions: [], quiz_answers: [], quiz_saved: false, },
+        {
+          ..model,
+          quiz_questions: [],
+          quiz_answers: [],
+          quiz_saved: false,
+          quiz_wrong_words: [],
+          quiz_msg: "",
+        },
         none,
       )
     // ----- 阅读器 -----

@@ -84,19 +84,46 @@ fn view_quiz(model : Model, emit : Emit[Msg]) -> Html {
     let total = questions.length()
     if done {
       let pct = if total > 0 { score * 100 / total } else { 0 }
-      children.push(
-        @html.div(class="card result-card", [
-          @html.div(class="result-score", "\{score} / \{total}"),
+      let wrong_n = total - score
+      let result_children : Array[Html] = [
+        @html.div(class="result-score", "\{score} / \{total}"),
+        @html.div(
+          class="result-sub",
+          "正确率 \{pct}%，已保存到学习统计",
+        ),
+      ]
+      if wrong_n > 0 {
+        result_children.push(
           @html.div(
-            class="result-sub",
-            "正确率 \{pct}%，已保存到学习统计",
+            class="muted small-note",
+            "有 \{wrong_n} 道题答错，可以只练错题，或把错题单词收进生词本。",
           ),
+        )
+        result_children.push(
           @html.div(class="row wrap", [
-            btn("再来一组", emit(QuizStart), "btn-primary"),
-            btn("清空题目", emit(QuizReset), "btn-ghost"),
+            btn(
+              "只练错题（\{wrong_n} 题）",
+              emit(QuizRetry),
+              "btn-primary",
+            ),
+            btn(
+              "错题加入生词本（\{model.quiz_wrong_words.length()} 词）",
+              emit(QuizWrongToNotebook),
+              "btn-ghost",
+            ),
           ]),
+        )
+      }
+      result_children.push(
+        @html.div(class="row wrap", [
+          btn("再来一组", emit(QuizStart), "btn-primary"),
+          btn("清空题目", emit(QuizReset), "btn-ghost"),
         ]),
       )
+      if model.quiz_msg != "" {
+        result_children.push(msg_line(model.quiz_msg))
+      }
+      children.push(@html.div(class="card result-card", result_children))
     } else {
       let answered_n = {
         let mut n = 0

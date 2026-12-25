@@ -197,8 +197,76 @@ fn split_fields(line : String, sep : String) -> Array[String] {
 }
 
 ///|
+/// 解析 CSV 行：双引号内的逗号不作为分隔符，"" 转义为字面双引号。
+fn split_csv_fields(line : String) -> Array[String] {
+  let chars : Array[Char] = []
+  for c in line {
+    chars.push(c)
+  }
+  let out : Array[String] = []
+  let sb = StringBuilder()
+  let mut in_quotes = false
+  let mut has_content = false
+  let mut i = 0
+  let n = chars.length()
+  while i < n {
+    let c = chars[i]
+    if in_quotes {
+      if c == '"' {
+        if i + 1 < n && chars[i + 1] == '"' {
+          sb.write_char('"')
+          i += 2
+          continue
+        }
+        in_quotes = false
+        i += 1
+        continue
+      }
+      sb.write_char(c)
+      has_content = true
+      i += 1
+    } else {
+      if c == '"' && !has_content {
+        in_quotes = true
+        i += 1
+        continue
+      }
+      if c == ',' {
+        out.push(sb.to_string())
+        sb.reset()
+        has_content = false
+        i += 1
+        continue
+      }
+      sb.write_char(c)
+      has_content = true
+      i += 1
+    }
+  }
+  out.push(sb.to_string())
+  out
+}
+
+///|
+/// 把指定起始列起的字段用逗号重新拼回，避免释义中的逗号造成字段错位。
+fn join_fields(fields : Array[String], start : Int32) -> String {
+  if start >= fields.length() {
+    return ""
+  }
+  let sb = StringBuilder()
+  for i in start..<fields.length() {
+    if i > start {
+      sb.write_string(", ")
+    }
+    sb.write_string(fields[i])
+  }
+  sb.to_string()
+}
+
+///|
 /// 解析导入的词表文本。
-/// 支持每行：`word`、`word,释义`、`word,音标,释义`、`word,释义,音标`，也支持 Tab 分隔。
+/// 支持每行：`word`、`word,释义`、`word,音标,释义`、`word,释义,音标`，也支持 Tab 分隔；
+/// CSV 字段可用双引号包裹，释义中的逗号（含英文逗号）不会破坏列结构。
 pub fn parse_word_list(input : String) -> Array[ImportedWord] {
   let result : Array[ImportedWord] = []
   for raw_line in input.split("\n") {
@@ -209,7 +277,7 @@ pub fn parse_word_list(input : String) -> Array[ImportedWord] {
     let fields : Array[String] = if line.contains("\t") {
       split_fields(line, "\t")
     } else if line.contains(",") {
-      split_fields(line, ",")
+      split_csv_fields(line)
     } else {
       [line]
     }
@@ -238,14 +306,20 @@ pub fn parse_word_list(input : String) -> Array[ImportedWord] {
       let third = cleaned[2]
       if looks_like_phonetic(second) && !looks_like_phonetic(third) {
         phonetic = second
-        definition = third
+        definition = join_fields(cleaned, 2)
       } else if looks_like_phonetic(third) {
-        definition = second
         phonetic = third
+        let sb = StringBuilder()
+        sb.write_string(second)
+        if cleaned.length() > 3 {
+          sb.write_string(", ")
+          sb.write_string(join_fields(cleaned, 3))
+        }
+        definition = sb.to_string()
       } else {
         // 默认约定：word,音标,释义
         phonetic = second
-        definition = third
+        definition = join_fields(cleaned, 2)
       }
       phonetic = phonetic.trim(chars="/[]").to_owned().trim().to_owned()
     }
